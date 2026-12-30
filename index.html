@@ -889,7 +889,7 @@
             <div class="field">
                 <label for="dimanchesTravailles">Dimanches travaillés</label>
                 <div class="field-control">
-                    <input type="number" id="dimanchesTravailles" value="0.000" min="0" max="4" step="0.001" inputmode="decimal">
+                    <input type="number" id="dimanchesTravailles" value="0.000" min="0" max="5" step="0.001" inputmode="decimal">
                     <span class="unit">Jrs</span>
                 </div>
             </div>
@@ -977,7 +977,7 @@
             <div class="field">
                 <label for="baseSalaryInput">Salaire de base mensuel</label>
                 <div class="field-control">
-                    <input type="number" id="baseSalaryInput" value="876.496" step="0.001" inputmode="decimal">
+                    <input type="number" id="baseSalaryInput" value="" placeholder="Importez un bulletin" step="0.001" inputmode="decimal">
                     <span class="unit">TND</span>
                 </div>
             </div>
@@ -1004,7 +1004,7 @@
 
         <div class="ledger-group">
             <h3>Gains</h3>
-            <div class="ledger-row"><span class="desc">Salaire de base mensuel</span><span class="amount"><span id="outSalaireBase">876.496</span> TND</span></div>
+            <div class="ledger-row"><span class="desc">Salaire de base mensuel</span><span class="amount"><span id="outSalaireBase">0.000</span> TND</span></div>
             <div class="ledger-row"><span class="desc">Indemnité de présence</span><span class="amount">6.080 TND</span></div>
             <div class="ledger-row"><span class="desc">Indemnité de transport</span><span class="amount">20.000 TND</span></div>
             <div class="ledger-row"><span class="desc">Prime conventionnelle d'assiduité</span><span class="amount"><span id="outAssiduite">220.000</span> TND</span></div>
@@ -1018,8 +1018,8 @@
             <div class="ledger-row"><span class="desc">Rappels divers</span><span class="amount"><span id="outRappels">0.000</span> TND</span></div>
             <div class="ledger-row"><span class="desc">Avantage en nature TR</span><span class="amount"><span id="outAvTrGain">169.000</span> TND</span></div>
             <div class="ledger-row"><span class="desc">Avantage en nature ASS GRP</span><span class="amount"><span id="outGainAssurance">0.000</span> TND</span></div>
-            <div class="ledger-row deduct"><span class="desc">Rappel de jours (négatif)</span><span class="amount">− <span id="outRetenueAbs">0.000</span> TND</span></div>
-            <div class="ledger-row deduct"><span class="desc">Absences non rémunérées<span class="base"><span id="outBaseWfm">0.000</span> Hrs</span></span><span class="amount">− <span id="outRetenueWFM">0.000</span> TND</span></div>
+            <div class="ledger-row deduct"><span class="desc">Absences non rémunérées (jours)</span><span class="amount">− <span id="outRetenueAbs">0.000</span> TND</span></div>
+            <div class="ledger-row deduct"><span class="desc">Heures manquantes WFM<span class="base"><span id="outBaseWfm">0.000</span> Hrs</span></span><span class="amount">− <span id="outRetenueWFM">0.000</span> TND</span></div>
         </div>
 
         <div class="ledger-total">
@@ -1083,7 +1083,11 @@
           <div><label for="recordMonth">Mois de la simulation / fiche</label><input id="recordMonth" type="month"></div>
           <button class="dash-btn primary" id="loadMonthBtn" type="button">Charger dans le simulateur</button>
         </div>
-        <div class="import-note">Les bulletins d’octobre et novembre 2026 sont préchargés comme données réelles. Le chargement d’un mois transfère ses paramètres disponibles au simulateur ; le résultat recalculé reste une estimation selon les formules du simulateur.</div>
+        <div class="import-note">Importez vos bulletins PDF : ils restent uniquement dans ce navigateur.</div>
+      </div>
+      <div class="dash-card" style="margin-bottom:14px">
+        <div class="kicker">Prochaine paie simulée vs dernier bulletin</div>
+        <div id="nextCompare"></div>
       </div>
       <div class="dash-grid">
         <div class="dash-card"><div class="kicker">Dernier net à payer</div><div class="big" id="dashLatestNet">—</div><div class="sub" id="dashLatestMonth">Aucun historique</div></div>
@@ -1219,7 +1223,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     const PLAFOND_FRAIS_PRO = 2000.000;        // Plafond annuel des frais professionnels
     const DEDUCTION_PAR_ENFANT = 100.000;      // TND / enfant à charge, dans la limite de :
     const MAX_ENFANTS_DEDUCTIBLES = 4;
-    const SALAIRE_BASE_REFERENCE = 876.496;    // Salaire de référence pour les taux proportionnels
+    const SALAIRE_BASE_REFERENCE = 823.248;    // Salaire de référence pour les taux proportionnels
 
 
     /* ===== 2. RÉFÉRENCES DOM ===== */
@@ -1391,19 +1395,42 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     // Fiscalité : CSS mensuelle sur le salaire imposable ; IRPP annualisé.
     // Si un cumul annuel est fourni par le dernier bulletin, on l'utilise comme
     // base de projection (cumul / mois écoulés * 12), sinon projection du mois courant.
-    let fiscalReference = null;
+    // IRPP et CSS calés sur le dernier bulletin réel : mêmes saisies = mêmes montants.
+    // Seul l'écart d'imposable est calculé avec le barème.
+    function dernierBulletin() {
+        return getHistory().filter(r => r.actual).pop() || null;
+    }
     function calculerImpots(salaireImposable, saisies) {
-        const moisEcoules = fiscalReference?.months || 0;
-        const cumulAnnuel = Number(fiscalReference?.taxableYtd) || 0;
-        const salaireImposableAnnuel = (moisEcoules > 0 && cumulAnnuel > 0)
-            ? (cumulAnnuel / moisEcoules) * 12
-            : salaireImposable * 12;
-        const fraisProfessionnels = Math.min(salaireImposableAnnuel * 0.10, PLAFOND_FRAIS_PRO);
-        const abattementsFamille = saisies.deductionChefFamille + (saisies.nbrEnfants * DEDUCTION_PAR_ENFANT);
-        const revenuNetImposableAnnuel = Math.max(0, salaireImposableAnnuel - fraisProfessionnels - abattementsFamille);
-        return { salaireImposableAnnuel, revenuNetImposableAnnuel,
-            irpp: calculerIrppAnnuel(revenuNetImposableAnnuel) / 12,
-            css: salaireImposable * TAUX_CSS };
+        const abattements = saisies.deductionChefFamille + saisies.nbrEnfants * DEDUCTION_PAR_ENFANT;
+        const bareme = imposable => {
+            const annuel = imposable * 12;
+            const net = Math.max(0, annuel - Math.min(annuel * 0.10, PLAFOND_FRAIS_PRO) - abattements);
+            return { irpp: calculerIrppAnnuel(net) / 12, css: net * TAUX_CSS / 12 };
+        };
+        const cible = document.getElementById('recordMonth').value;
+        const cumul = getHistory().filter(r => r.actual && r.annual && r.annual.grossYtd && r.month < cible && r.month.slice(0,4) === cible.slice(0,4)).pop();
+        if (cumul) {
+            // Régularisation : impôt annuel projeté moins le déjà retenu, réparti sur les mois restants.
+            const a = cumul.annual, reste = 12 - Number(cumul.month.slice(5));
+            const annuel = a.taxableYtd + salaireImposable * reste;
+            const net = Math.max(0, annuel - Math.min(annuel * 0.10, PLAFOND_FRAIS_PRO) - abattements);
+            const irppAn = calculerIrppAnnuel(net), cssAn = net * TAUX_CSS;
+            const dejaRetenu = a.employeeChargesYtd - (a.grossYtd - a.taxableYtd); // charges - CNSS
+            const duMois = Math.max(0, irppAn + cssAn - dejaRetenu) / reste;
+            const part = irppAn + cssAn ? cssAn / (irppAn + cssAn) : 0;
+            // CSS : même taux effectif que sur le dernier bulletin (CSS / salaire imposable).
+            const css = cumul.result.css * salaireImposable / (cumul.result.gross - cumul.result.cnss);
+            return { irpp: duMois * (1 - part), css };
+        }
+        const actuel = bareme(salaireImposable);
+        const ref = dernierBulletin();
+        if (!ref) return actuel;
+        const impRef = ref.result.gross - ref.result.cnss;
+        const base = bareme(impRef);
+        return {
+            irpp: Math.max(0, ref.result.irpp + actuel.irpp - base.irpp),
+            css: Math.max(0, ref.result.css + actuel.css - base.css)
+        };
     }
 
     // 5.10 — Salaire net puis Net à payer (avec déduction de la part salariale TR)
@@ -1502,6 +1529,8 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         set('outNetAPayerHero2', r.netAPayer);
         set('outTotalBrutHero2', r.totalBrut);
         set('outRetenuesHero2', r.totalBrut - r.netAPayer);
+        if (!(r.saisies.baseSalary > 0)) document.querySelectorAll('[id^="out"]').forEach(e => e.textContent = '0.000');
+        renderNext();
     }
 
 
@@ -1621,17 +1650,14 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     }
 
     /* ===== 11. DASHBOARD — historique local, comparaison et simulation ===== */
-    const HISTORY_KEY = 'concentrix_salary_history_v1';
-    const DELETED_HISTORY_KEY = 'concentrix_salary_history_deleted_v1';
+    const HISTORY_KEY = 'concentrix_salary_history_v2';
+    const DELETED_HISTORY_KEY = 'concentrix_salary_history_deleted_v2';
     const getDeletedMonths = () => { try { const v=JSON.parse(window.localStorage.getItem(DELETED_HISTORY_KEY)||'[]'); return new Set(Array.isArray(v)?v:[]); } catch(e) { return new Set(); } };
     const saveDeletedMonths = set => { try { window.localStorage.setItem(DELETED_HISTORY_KEY, JSON.stringify([...set])); } catch(e) {} };
     const HISTORY_FIELDS = ['situationMaritale','enfantsACharge','heuresNuit','dimanchesTravailles','joursFeries','hSup125','hSup150','heuresManquantes','primeProductivite','rappelsDivers','joursAbsenceTotal','avances','deteriorations','baseSalaryInput','langueEligible'];
     // Safari/iOS peut refuser localStorage pour un fichier ouvert directement (file://).
     // On garde alors une copie mémoire pour que le calculateur et les boutons restent utilisables.
-    const IMPORTED_HISTORY = [
-      { month:'2026-10', source:'bulletin PDF octobre 2026', inputs:{situationMaritale:'0.000',enfantsACharge:'0',heuresNuit:'34.660',dimanchesTravailles:'0',joursFeries:'0',hSup125:'0',hSup150:'0',heuresManquantes:'0',primeProductivite:'0.165',rappelsDivers:'0',joursAbsenceTotal:'5.490',avances:'0',deteriorations:'0',baseSalaryInput:'823.248',langueEligible:true}, result:{gross:1378.266,net:858.290,netSalary:1091.044,cnss:111.741,irpp:169.842,css:5.639,assurance:96.754,absence:211.947,wfm:0,productivity:135.836,language:187.500,attendance:110,night:83.635,sunday:0,holiday:0,overtime125:0,overtime150:0,advances:0,losses:0,meal:127.160,mealShare:8.840}, actual:true },
-      { month:'2026-11', source:'bulletin PDF novembre 2026', inputs:{situationMaritale:'0.000',enfantsACharge:'0',heuresNuit:'72.500',dimanchesTravailles:'3.720',joursFeries:'0',hSup125:'0',hSup150:'0',heuresManquantes:'0',primeProductivite:'0',rappelsDivers:'0',joursAbsenceTotal:'0.350',avances:'0',deteriorations:'0',baseSalaryInput:'823.248',langueEligible:true}, annual:{taxableYtd:17476.594,months:11,cnssYtd:3943.274,netYtd:15293.730}, result:{gross:1886.770,net:1199.072,netSalary:1507.523,cnss:153.889,irpp:218.510,css:6.848,assurance:132.451,absence:13.512,wfm:0,productivity:0,language:246.000,attendance:240,night:174.943,sunday:93.000,holiday:0,overtime125:0,overtime150:0,advances:0,losses:0,meal:164.560,mealShare:11.440}, actual:true }
-    ];
+    const IMPORTED_HISTORY = []; // aucune donnée intégrée : tout vient des PDF de l'agent
     let memoryHistory = IMPORTED_HISTORY.slice();
     const getHistory = () => {
       let stored = [];
@@ -1682,7 +1708,21 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       toast(`${monthLabel(month)} supprimé de l’historique.`,'success');
     }
     function fmtDelta(n) { return `${n>0?'+':''}${money(n)}`; }
+    function renderNext() {
+      const host=document.getElementById('nextCompare'), ref=dernierBulletin();
+      if(!ref){host.innerHTML='<div class="empty-state">Importez un bulletin pour comparer.</div>';return;}
+      const now=readResult(), before=ref.result, d=now.net-before.net;
+      const lines=[['Net à payer','net'],['Total brut','gross'],['Prime d’assiduité','attendance'],['Prime de langue','language'],['Productivité','productivity'],['Heures de nuit','night'],['Dimanches','sunday'],['Jours fériés','holiday'],['Heures sup. 125%','overtime125'],['Heures sup. 150%','overtime150'],['Absences (jours)','absence',1],['Heures manquantes','wfm',1],['CNSS','cnss',1],['IRPP','irpp',1],['CSS','css',1],['Avances','advances',1],['Pertes','losses',1]];
+      const max=Math.max(before.net,now.net,1);
+      const bar=(label,v,color)=>`<div style="display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;font-size:11px;margin:5px 0"><span>${label}</span><div style="height:10px;border-radius:5px;background:${color};width:${Math.max(0,v/max*100)}%"></div></div>`;
+      host.innerHTML=`<div class="big">${money(now.net)}</div><div class="sub" style="color:${d<-0.0005?'var(--deduct)':'var(--gain)'}">${fmtDelta(Math.abs(d)<0.0005?0:d)} par rapport à ${monthLabel(ref.month)}</div>`
+        +bar('Dernier',before.net,'#6a7189')+bar('Simulation',now.net,'#8b7cf6')
+        +`<div class="history-table-wrap"><table class="history-table" style="min-width:0;width:100%"><thead><tr><th>Poste</th><th>Dernier</th><th>Simulé</th><th>Écart</th></tr></thead><tbody>`
+        +lines.filter(([,k])=>before[k]||now[k]).map(([l,k,cost])=>{const x=(now[k]||0)-(before[k]||0), good=cost?x<0:x>0, c=Math.abs(x)<0.002?'var(--text-faint)':good?'var(--gain)':'var(--deduct)', f=n=>Number(n||0).toFixed(3);return `<tr><td>${l}</td><td>${f(before[k])}</td><td>${f(now[k])}</td><td style="color:${c}">${Math.abs(x)<0.002?'=':(x>0?'+':'')+f(x)}</td></tr>`;}).join('')
+        +'</tbody></table></div>';
+    }
     function renderDashboard() {
+      renderNext();
       const rows=getHistory(), latest=rows[rows.length-1], prev=rows[rows.length-2];
       const set=(id,val)=>document.getElementById(id).textContent=val;
       const selector=document.getElementById('historyMonth'), chosen=selector.value;
@@ -1703,13 +1743,25 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       const labels=rows.map((r,i)=>`<text x="${x(i)}" y="${H-14}" text-anchor="middle" fill="#969db3" font-size="10">${r.month.slice(5)}</text>`).join('');
       host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique du salaire net et brut"><g>${grid}</g><path d="${line('gross')}" fill="none" stroke="#2fd9a8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${line('net')}" fill="none" stroke="#8b7cf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${rows.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r.result.net)}" r="4" fill="#8b7cf6"><title>${monthLabel(r.month)} : ${money(r.result.net)}</title></circle>`).join('')}${labels}</svg>`;
     }
+    function tips(rows) {
+      const l=rows[rows.length-1], r=l.result, i=l.inputs, ratio=(Number(i.baseSalaryInput)||0)/SALAIRE_BASE_REFERENCE;
+      const out=[], days=Number(i.joursAbsenceTotal)||0, maxProd=Math.max(...rows.map(x=>x.result.productivity||0));
+      if(days>0) out.push(`Vos ${days.toLocaleString('fr-FR')} jour(s) d’absence ont retiré ${money(r.absence)} du brut, en plus d’une part de la prime de langue et des tickets.`);
+      if((r.attendance||0)<PRIME_ASSIDUITE_TOTAL) out.push(`Assiduité : ${money(PRIME_ASSIDUITE_TOTAL-(r.attendance||0))} brut à récupérer avec 4 h d’absence au maximum dans le mois.`);
+      else out.push(`Assiduité complète. Ne dépassez pas 4 h d’absence pour garder ${money(PRIME_ASSIDUITE_TOTAL)}.`);
+      if(maxProd>(r.productivity||0)) out.push(`Productivité : vous avez déjà atteint ${money(maxProd)}, soit ${money(maxProd-(r.productivity||0))} de plus que ce mois.`);
+      else if(!r.productivity) out.push(`Aucune prime de productivité ce mois : demandez à votre responsable les critères du palier 15 %.`);
+      out.push(`Chaque heure de nuit ajoute ${money(2.413*ratio)} brut, chaque dimanche travaillé ${money(PRIME_DIMANCHE)} brut (selon le planning).`);
+      return '<div class="insight"><strong>Conseils pour le mois prochain</strong></div>'+out.map(t=>`<div class="insight">${t}</div>`).join('');
+    }
     function renderInsights(rows) {
       const host=document.getElementById('salaryInsights');
-      if(rows.length<2){host.innerHTML='Il faut au moins deux mois enregistrés pour expliquer une évolution. Enregistrez les bulletins mois par mois.';return;}
+      if(!rows.length){host.innerHTML='Importez vos bulletins pour obtenir une comparaison et des conseils.';return;}
+      if(rows.length<2){host.innerHTML='<div class="insight">Ajoutez un deuxième bulletin pour comparer.</div>'+tips(rows);return;}
       const a=rows[rows.length-2],b=rows[rows.length-1],d=b.result.net-a.result.net;
       const keys=[['Prime de productivité','productivity'],['Prime de langue','language'],['Prime d’assiduité','attendance'],['Heures de nuit','night'],['Dimanches','sunday'],['Heures sup. 125%','overtime125'],['Heures sup. 150%','overtime150'],['Retenue absences','absence'],['Retenue WFM','wfm'],['CNSS','cnss'],['IRPP','irpp'],['Avances','advances'],['Pertes','losses']];
       const changes=keys.map(([label,k])=>({label,delta:(b.result[k]||0)-(a.result[k]||0)})).filter(x=>Math.abs(x.delta)>.005).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)).slice(0,6);
-      host.innerHTML=`<div class="insight"><strong>${monthLabel(a.month)} → ${monthLabel(b.month)}</strong><br>Votre net à payer a ${d>=0?'augmenté':'diminué'} de <strong>${money(Math.abs(d))}</strong> (${d>=0?'+':''}${(d/(a.result.net||1)*100).toFixed(1)}%).</div>`+(changes.length?changes.map(c=>`<div class="insight">${c.label} : <strong>${fmtDelta(c.delta)}</strong></div>`).join(''):'<div class="insight">Les postes suivis sont stables ; la variation peut venir d’un autre élément ou d’une différence de saisie.</div>')+`<div class="insight"><strong>Pistes d’amélioration :</strong> vérifiez vos heures WFM et absences, les paliers de productivité, les heures de nuit / supplémentaires et votre éligibilité aux primes. Les effets dépendent des règles appliquées par l’employeur.</div>`;
+      host.innerHTML=`<div class="insight"><strong>${monthLabel(a.month)} → ${monthLabel(b.month)}</strong><br>Votre net à payer a ${d>=0?'augmenté':'diminué'} de <strong>${money(Math.abs(d))}</strong> (${d>=0?'+':''}${(d/(a.result.net||1)*100).toFixed(1)}%).</div>`+(changes.length?changes.map(c=>`<div class="insight">${c.label} : <strong>${fmtDelta(c.delta)}</strong></div>`).join(''):'<div class="insight">Les postes suivis sont stables ; la variation peut venir d’un autre élément ou d’une différence de saisie.</div>')+tips(rows);
     }
     function renderTable(rows,selected) {
       const host=document.getElementById('historyTable'); if(!rows.length){host.innerHTML='<div class="empty-state">Aucun mois enregistré pour le moment.</div>';return;}
@@ -1719,8 +1771,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     }
     function loadMonth(month) {
       const row=getHistory().find(r=>r.month===month); if(!row){ toast('Sélectionnez un mois valide.','error'); return; }
-      fiscalReference = row.annual ? {taxableYtd:row.annual.taxableYtd,months:row.annual.months} : null;
-      applyInputs(row.inputs); document.getElementById('recordMonth').value=month;
+      document.getElementById('recordMonth').value=month; applyInputs(row.inputs);
       document.querySelector('.tab-btn[data-target="screen-saisie"]').click();
       if(row.actual) toast('Paramètres disponibles chargés. Les valeurs affichées par le simulateur sont recalculées selon ses formules ; consultez le dashboard pour les montants exacts du bulletin.','success');
     }
@@ -1782,9 +1833,11 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       pdfjs.GlobalWorkerOptions.workerSrc = pdfjs.version && pdfjs.version.startsWith('3.')
         ? 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
         : 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      const tokens=[];
       const doc=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise, lines=[];
       for(let p=1;p<=doc.numPages;p++){
         const items=(await (await doc.getPage(p)).getTextContent()).items.filter(i=>i.str.trim());
+        if(p===1){ const vp=(await doc.getPage(p)).getViewport({scale:1}); items.forEach(i=>tokens.push({s:i.str.trim(),x:i.transform[4]/vp.width,y:vp.height-i.transform[5]})); }
         const rows=[];
         items.sort((a,b)=>b.transform[5]-a.transform[5]).forEach(i=>{
           let r=rows.find(r=>Math.abs(r.y-i.transform[5])<3);
@@ -1793,7 +1846,35 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         });
         rows.forEach(r=>lines.push(r.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str.trim()).join(' | ')));
       }
+      lines.tokens=tokens;
       return lines;
+    }
+    // Les libellés Concentrix ne sont pas alignés avec leurs montants : on lit par position.
+    function parsePositions(tokens, data) {
+      const nums=[]; tokens.forEach(t=>numbers(t.s).forEach((v,k)=>nums.push({v,x:t.x+k*0.001,y:t.y})));
+      const at=(y,tol)=>nums.filter(n=>Math.abs(n.y-y)<tol).sort((a,b)=>a.x-b.x).map(n=>n.v);
+      const code=c=>{const t=tokens.find(t=>t.x<0.08&&t.s.startsWith(c)); return t?at(t.y,4):[];};
+      const v=data.values, q=data.qty, last=(k,c)=>{const n=code(c); if(n.length)v[k]=n[n.length-1]; return n;};
+      let n;
+      last('base','11000'); last('attendance','23610'); last('attendance','48210'); last('productivity','43140');
+      if((n=last('language','33300')).length>1)q.language=n[0];
+      if((n=last('night','41200')).length>1)q.night=n[0];
+      if((n=last('sunday','43720')).length>1)q.sunday=n[0];
+      if((n=code('41740')).length>2){v.absence=n[n.length-1];q.absence=n[0];delete v.wfm;delete q.wfm;}
+      if((n=code('61100')).length>2)v.cnss=n[2];
+      if((n=code('63100')).length)v.irpp=n[0];
+      if((n=code('63120')).length)v.css=n[0];
+      last('assurance','68400'); last('mealShare','64400'); last('meal','68450');
+      // Tableau des cumuls en bas de page
+      const an=tokens.find(t=>t.x<0.12&&/^ann/.test(plain(t.s)));
+      if(an){
+        const a=at(an.y,5), per=nums.filter(x=>x.y<an.y-6&&x.y>an.y-18).sort((a,b)=>a.x-b.x);
+        const left=per.filter(x=>x.x<0.8).map(x=>x.v), net=per.find(x=>x.x>=0.8);
+        if(left.length>=5){v.gross=left[0];v.netSalary=left[4];}
+        if(net)v.net=net.v;
+        if(a.length>=5)data.annual={grossYtd:a[0],taxableYtd:a[1],employeeChargesYtd:a[2],employerChargesYtd:a[3],netYtd:a[4],months:Number(data.month.slice(5))||1};
+      }
+      return data;
     }
     function parseBulletin(lines) {
       const values={}, qty={}, all=plain(lines.join('\n'));
@@ -1826,7 +1907,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       if(period) values.net=numbers(period).slice(-1)[0];
       const annualLine=lines.find(l=>/\bannee\b/i.test(plain(l)) && numbers(l).length>=8);
       let annual=null;
-      if(annualLine){ const a=numbers(annualLine); annual={grossYtd:a[0],taxableYtd:a[1],employeeChargesYtd:a[2],employerChargesYtd:a[3],netYtd:a[4],months:Math.max(1,Number((month.match(/-(\d{2})$/)||[])[1])||1)}; }
+      if(annualLine){ const a=numbers(annualLine); annual={grossYtd:a[0],taxableYtd:a[1],employeeChargesYtd:a[2],employerChargesYtd:a[3],netYtd:a[4]}; }
       if(values.net===undefined){
         const netLine=findLine(/net\s*a\s*payer/);
         if(netLine) values.net=numbers(netLine).slice(-1)[0];
@@ -1839,7 +1920,22 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       let month='', m=all.match(new RegExp('('+names.join('|')+')[\\s|/-]*(20\\d\\d)'));
       if(m) month=`${m[2]}-${String(names.indexOf(m[1])+1).padStart(2,'0')}`;
       else if((m=all.match(/\\b\\d{2}\/(0[1-9]|1[0-2])\/(20\\d\\d)\\b/))) month=`${m[2]}-${m[1]}`;
-      return {month,values,qty,annual};
+      // Colonnes Concentrix : on lit la part salariale, pas la dernière colonne.
+      const row = re => { const l=findLine(re); return l ? numbers(l) : null; };
+      let n;
+      if((n=row(/61100.*cnss/))) values.cnss=n[2];
+      if((n=row(/63100.*irpp/))) values.irpp=n[0];
+      if((n=row(/63120.*css/))) values.css=n[0];
+      if((n=row(/68400/))) values.assurance=n[n.length-1];
+      if((n=row(/68450/))) values.meal=n[n.length-1];
+      if((n=row(/64400/))) values.mealShare=n[n.length-1];
+      // « Absences non rémunérées » avec un taux journalier = des jours, pas des heures WFM.
+      if((n=row(/41740/)) && n.length>2 && n[1]>20){ values.absence=n[2]; qty.absence=n[0]; delete values.wfm; delete qty.wfm; }
+      if(period){ const c=numbers(period); values.gross=c[0]; values.netSalary=c[4]; }
+      if(values.netSalary!==undefined) values.net=Math.round((values.netSalary-(values.assurance||0)-(values.meal||0)-(values.mealShare||0)-(values.advances||0)-(values.losses||0))*1000)/1000;
+      if(annual) annual.months=Number(month.slice(5))||1;
+      const data={month,values,qty,annual};
+      return lines.tokens ? parsePositions(lines.tokens,data) : data;
     }
     function reviewCard(file,data) {
       const card=document.createElement('div'); card.className='insight';
@@ -1857,12 +1953,13 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         const rows=getHistory(), idx=rows.findIndex(r=>r.month===month);
         if(idx>=0&&!await askToast(`Remplacer les données de ${monthLabel(month)} ?`,'Remplacer'))return;
         const result={}; PDF_FIELDS.forEach(([k])=>{if(k!=='base')result[k]=num(k);});
+        ['assurance','meal','mealShare'].forEach(k=>result[k]=data.values[k]||0);
         const inputs=captureInputs(); // le statut familial vient du formulaire
         Object.entries(QTY).forEach(([k,[id]])=>inputs[id]=String(num('q_'+k)));
         const base=num('base')||Number(inputs.baseSalaryInput);
         const rate=base?result.productivity/base:0;
         inputs.primeProductivite=['0','0.15','0.165','0.18','0.20'].reduce((a,b)=>Math.abs(b-rate)<Math.abs(a-rate)?b:a);
-        Object.assign(inputs,{baseSalaryInput:String(base),langueEligible:result.language>0,rappelsDivers:'0',avances:String(result.advances),deteriorations:String(result.losses)});
+        Object.assign(inputs,{baseSalaryInput:String(base),langueEligible:result.language>0,rappelsDivers:String(num('q_absence')*8>4?result.attendance:0),avances:String(result.advances),deteriorations:String(result.losses)});
         const entry={month,inputs,result,annual:data.annual||null,actual:true,source:file.name};
         if(idx>=0)rows[idx]=entry; else rows.push(entry);
         rows.sort((a,b)=>a.month.localeCompare(b.month)); putHistory(rows); renderDashboard(); card.remove(); toast(`${monthLabel(month)} ajouté à l’historique.`);
@@ -1870,21 +1967,40 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       return card;
     }
     document.getElementById('historyFile').addEventListener('change',async e=>{
-      const files=[...e.target.files], status=document.getElementById('pdfStatus'), errors=[];
+      const files=[...e.target.files], status=document.getElementById('pdfStatus'), errors=[], added=[];
       status.textContent='Lecture en cours…';
       for(const file of files){
         try{
           const lines=await pdfLines(file), data=parseBulletin(lines);
           if(!Object.keys(data.values).length){errors.push(`${file.name} : aucun texte exploitable détecté. Ce PDF semble être une image scannée ; un OCR est nécessaire.`);continue;}
           if(!data.month) data.month = '';
-          document.getElementById('pdfReview').appendChild(reviewCard(file,data));
+          const card=reviewCard(file,data);
+          document.getElementById('pdfReview').appendChild(card);
+          const v=data.values;
+          if(data.month&&v.net&&v.gross&&v.base){
+            const txt=plain(lines.join(' '));
+            document.getElementById('situationMaritale').value=/celibataire/.test(txt)?'0.000':'300.000';
+            putHistory(getHistory().filter(r=>r.month!==data.month));
+            card.querySelector('.pdf-grid + button').click();
+            added.push(data.month);
+          }
         }catch(err){errors.push(`${file.name} : lecture impossible (fichier protégé ou endommagé).`);}
       }
-      status.textContent=errors.join(' ')||'Vérifiez les valeurs avant de les ajouter.';
+      if(added.length){
+        const last=getHistory().pop(); loadMonth(last.month);
+        const [y,m]=last.month.split('-').map(Number), next=new Date(y,m,1);
+        document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`;
+        calculateSalary(); renderDashboard();
+        document.querySelector('.tab-btn[data-target="screen-dashboard"]').click();
+      }
+      const pending=document.querySelectorAll('#pdfReview > div').length;
+      status.textContent=[added.length?`${added.length} bulletin(s) chargé(s).`:'', pending?`${pending} fichier(s) incomplet(s) : complétez les champs ci-dessous.`:'', ...errors].filter(Boolean).join(' ');
       e.target.value='';
     });
     document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.target==='screen-dashboard')renderDashboard();}));
     document.getElementById('recordMonth').value=new Date().toISOString().slice(0,7);
+
+    document.getElementById('recordMonth').addEventListener('change',()=>calculateSalary());
 
     /* ===== 10. INITIALISATION ROBUSTE ===== */
     // Chaque module démarre séparément : une erreur du dashboard ou du lecteur
@@ -1894,10 +2010,21 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       catch (err) { console.error(`[Concentrix] ${label}`, err); toast(`${label} : une erreur est survenue. Rechargez la page si nécessaire.`, 'error'); }
     }
     function initializeApp() {
+      safeInit('Import', () => {
+        const screen=document.getElementById('screen-dashboard'), box=document.getElementById('historyFile').closest('.step');
+        screen.insertBefore(box, screen.children[1]);
+        const clear=document.createElement('button'); clear.type='button'; clear.className='dash-btn'; clear.id='clearBtn'; clear.textContent='Effacer mes données';
+        box.appendChild(clear);
+        clear.addEventListener('click', async () => {
+          if(!await askToast('Effacer tous les bulletins enregistrés sur cet appareil ?','Effacer'))return;
+          try { localStorage.removeItem(HISTORY_KEY); localStorage.removeItem(DELETED_HISTORY_KEY); } catch(e) {}
+          location.reload();
+        });
+      });
       safeInit('Calcul du salaire', () => calculateSalary());
       safeInit('Boutons +/-', () => attachSteppers());
       safeInit('Navigation', () => initNavigation());
-      safeInit('Tableau de bord', () => { renderDashboard(); const rows=getHistory(); const previous=rows[rows.length-1]; if(previous){ loadMonth(previous.month); const [yy,mm]=previous.month.split('-').map(Number); const next=new Date(yy,mm,1); document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`; } });
+      safeInit('Tableau de bord', () => { renderDashboard(); const rows=getHistory(); const previous=rows[rows.length-1]; if(previous){ loadMonth(previous.month); const [yy,mm]=previous.month.split('-').map(Number); const next=new Date(yy,mm,1); document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`; calculateSalary(); } });
       // Le mois courant est renseigné sans écraser un mois choisi ou chargé.
       const monthInput = document.getElementById('recordMonth');
       if (monthInput && !monthInput.value) {
