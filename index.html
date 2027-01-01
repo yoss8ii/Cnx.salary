@@ -306,14 +306,28 @@
         outline: none;
     }
 
-    /* Masquage des flèches natives du navigateur (remplacées par le stepper) */
-    .field input[type="number"]::-webkit-inner-spin-button,
-    .field input[type="number"]::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
+    /* Masquage robuste des flèches natives du navigateur (remplacées par le stepper personnalisé) */
+    input[type="number"],
+    .field input[type="number"],
+    .field-control input[type="number"] {
+        appearance: textfield !important;
+        -moz-appearance: textfield !important;
+        -webkit-appearance: none !important;
     }
-    .field input[type="number"] {
-        -moz-appearance: textfield;
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button,
+    .field input[type="number"]::-webkit-inner-spin-button,
+    .field input[type="number"]::-webkit-outer-spin-button,
+    .field-control input[type="number"]::-webkit-inner-spin-button,
+    .field-control input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        display: none !important;
+        opacity: 0 !important;
+        margin: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
     }
 
     /* ===== Interrupteur (toggle) — éligibilité à une prime ===== */
@@ -1011,17 +1025,7 @@ input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0;margi
         <div class="step">
             <h2><span class="step-num">★</span>Mon profil</h2>
 <div class="field"><label for="fonction">Fonction</label><div class="field-control"><select id="fonction"><option value="agent">Agent</option><option value="sme">SME</option><option value="tl">Team Leader (TL)</option><option value="rta">RTA</option><option value="manager">Manager</option></select></div></div>
-<div class="field"><label for="primeFonction">Prime de fonction (selon votre bulletin)</label><div class="field-control"><input type="number" id="primeFonction" value="0" min="0" step="0.001" inputmode="decimal"><span class="unit">TND</span></div></div>
-<div class="field"><label for="dateEmbauche">Date d’embauche</label><div class="field-control"><input type="date" id="dateEmbauche"></div></div>
-<p class="anc-info" id="ancInfo" aria-live="polite"></p>
-            <details class="anc-grid"><summary>Barème de la prime d’ancienneté</summary>
-<div class="field"><label for="ancMode">Valeurs exprimées en</label><div class="field-control"><select id="ancMode"><option value="pct">% du salaire de base</option><option value="tnd">TND par mois</option></select></div></div>
-<div class="anc-row">À partir de <input type="number" id="ancAns1" value="1" min="0" step="1" aria-label="Palier 1 : années"> ans : <input type="number" id="ancVal1" value="0" min="0" step="0.001" aria-label="Palier 1 : prime"></div>
-<div class="anc-row">À partir de <input type="number" id="ancAns2" value="3" min="0" step="1" aria-label="Palier 2 : années"> ans : <input type="number" id="ancVal2" value="0" min="0" step="0.001" aria-label="Palier 2 : prime"></div>
-<div class="anc-row">À partir de <input type="number" id="ancAns3" value="5" min="0" step="1" aria-label="Palier 3 : années"> ans : <input type="number" id="ancVal3" value="0" min="0" step="0.001" aria-label="Palier 3 : prime"></div>
-<div class="anc-row">À partir de <input type="number" id="ancAns4" value="7" min="0" step="1" aria-label="Palier 4 : années"> ans : <input type="number" id="ancVal4" value="0" min="0" step="0.001" aria-label="Palier 4 : prime"></div>
-<div class="anc-row">À partir de <input type="number" id="ancAns5" value="10" min="0" step="1" aria-label="Palier 5 : années"> ans : <input type="number" id="ancVal5" value="0" min="0" step="0.001" aria-label="Palier 5 : prime"></div>
-</details>
+<div class="field"><label for="primeAnciennete">Prime d’ancienneté (selon votre bulletin)</label><div class="field-control"><input type="number" id="primeAnciennete" value="0" min="0" step="0.001" inputmode="decimal"><span class="unit">TND</span></div></div>
         </div>
 
         <div class="step">
@@ -1246,7 +1250,7 @@ input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0;margi
       <div class="dashboard-head">
         <div><h2>Évolution de votre salaire</h2><p>Historique mensuel, explication des variations et simulation du prochain mois.</p></div>
         <div class="dashboard-actions">
-          <button class="dash-btn" id="exportHistoryBtn" type="button">Exporter les données</button>
+          <button class="dash-btn" id="exportHistoryBtn" type="button">Exporter PDF</button>
           <label class="dash-btn">Importer JSON<input type="file" id="jsonFile" accept=".json" hidden></label>
           <button class="dash-btn primary" id="saveMonthBtn" type="button">Enregistrer ce mois</button>
         </div>
@@ -1561,18 +1565,9 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
 
     // 5.7 — Assurance groupe (7.55% du Brut soumis CNSS, HORS TR)
     function calculerAnciennete(baseSalary) {
-        const $ = id => document.getElementById(id);
-        const [y, m, d] = $('dateEmbauche').value.split('-').map(Number);
-        const [ry, rm] = $('recordMonth').value.split('-').map(Number);
-        let annees = 0;
-        if (y && ry) annees = Math.max(0, Math.floor(((ry - y) * 12 + rm - m - (d > 1 ? 1 : 0)) / 12));
-        let palier = 0, valeur = 0;
-        for (let k = 1; k <= 5; k++) {
-            const seuil = Number($('ancAns' + k).value);
-            if (y && annees >= seuil && seuil >= palier) { palier = seuil; valeur = clampNumber($('ancVal' + k).value, 0, 999999, 0); }
-        }
-        const prime = $('ancMode').value === 'pct' ? baseSalary * valeur / 100 : valeur;
-        return { annees, prime, connue: !!y };
+        const el = document.getElementById('primeAnciennete');
+        const prime = clampNumber(el ? el.value : 0, 0, 999999, 0);
+        return { annees: 0, prime, connue: true };
     }
 
     function calculerAssuranceEtBrut(saisies, taux, primeAssiduite, gains, retenues, avTr, valProd, valLangue) {
@@ -1591,8 +1586,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
             saisies.valRappels +
             clampNumber(document.getElementById('primeExcellence').value, 0, 999999, 0) +
             clampNumber(document.getElementById('primeOperation').value, 0, 999999, 0) +
-            calculerAnciennete(saisies.baseSalary).prime +
-            clampNumber(document.getElementById('primeFonction').value, 0, 999999, 0) -
+            calculerAnciennete(saisies.baseSalary).prime -
             retenues.retenueAbs -
             retenues.retenueWfm
         );
@@ -1844,10 +1838,9 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         }
         const anc = calculerAnciennete(r.saisies.baseSalary);
         set('outAnciennete', anc.prime);
-        set('outFonction', clampNumber(document.getElementById('primeFonction').value, 0, 999999, 0));
-        const ancTexte = anc.connue ? `${anc.annees} an(s) d’ancienneté` : 'Indiquez votre date d’embauche';
+        set('outFonction', 0);
+        const ancTexte = anc.prime ? 'Selon votre saisie' : '';
         document.getElementById('outBaseAnc').textContent = ancTexte;
-        document.getElementById('ancInfo').textContent = anc.connue && !anc.prime ? ancTexte + '. Renseignez le barème pour calculer la prime.' : ancTexte;
         set('outExcellence', clampNumber(document.getElementById('primeExcellence').value, 0, 999999, 0));
         set('outOperation', clampNumber(document.getElementById('primeOperation').value, 0, 999999, 0));
         set('outProductivite', r.valProd);
@@ -1903,15 +1896,19 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         inSituationMaritale, inEnfantsACharge, inLangueEligible, inJoursAbsenceTotal
     ];
 
-    const PROFIL_IDS = ['fonction','primeFonction','dateEmbauche','ancMode',...[1,2,3,4,5].flatMap(k => ['ancAns'+k,'ancVal'+k])];
+    const PROFIL_IDS = ['fonction','primeAnciennete'];
     try {
         const profil = JSON.parse(localStorage.getItem('cx_profil') || '{}');
-        PROFIL_IDS.forEach(id => { if (profil[id] !== undefined) document.getElementById(id).value = profil[id]; });
+        PROFIL_IDS.forEach(id => { const el = document.getElementById(id); if (el && profil[id] !== undefined) el.value = profil[id]; });
     } catch (e) {}
-    PROFIL_IDS.forEach(id => ['input','change'].forEach(evt => document.getElementById(id).addEventListener(evt, () => {
-        try { localStorage.setItem('cx_profil', JSON.stringify(Object.fromEntries(PROFIL_IDS.map(i => [i, document.getElementById(i).value])))); } catch (e) {}
-        calculateSalary();
-    })));
+    PROFIL_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        ['input','change'].forEach(evt => el.addEventListener(evt, () => {
+            try { localStorage.setItem('cx_profil', JSON.stringify(Object.fromEntries(PROFIL_IDS.map(i => { const field = document.getElementById(i); return [i, field ? field.value : '']; })))); } catch (e) {}
+            calculateSalary();
+        }));
+    });
 
     ['primeExcellence','primeOperation'].forEach(id => ['input','change'].forEach(evt => document.getElementById(id).addEventListener(evt, calculateSalary)));
 
@@ -2219,10 +2216,62 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     document.getElementById('saveMonthBtn').addEventListener('click',saveCurrentMonth);
     document.getElementById('loadMonthBtn').addEventListener('click',()=>loadMonth(document.getElementById('historyMonth').value));
     document.getElementById('historyMonth').addEventListener('change',e=>renderTable(getHistory(),e.target.value));
-    document.getElementById('exportHistoryBtn').addEventListener('click',()=>{
-      const blob=new Blob([JSON.stringify(getHistory(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download='historique-salaires.json';a.click();URL.revokeObjectURL(url);
-    });
+    function exportDashboardPdf() {
+      renderDashboard();
+      const rows=getHistory(), latest=rows[rows.length-1], prev=rows[rows.length-2], current=readResult();
+      const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      const attr=v=>esc(v).replace(/'/g,'&#39;');
+      const f=n=>Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:3,maximumFractionDigits:3});
+      const reportMonth=monthLabel(document.getElementById('recordMonth')?.value || latest?.month || '');
+      const generatedAt=new Date().toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'});
+      const totalRet=Math.max(0,(current.gross||0)-(current.net||0));
+      const donutTotal=Math.max(current.gross||0,1), netPct=Math.max(0,Math.min(100,(current.net||0)/donutTotal*100));
+      const retPct=Math.max(0,100-netPct);
+      const chartRows=rows.length?rows:[{month:document.getElementById('recordMonth')?.value||'',result:current,actual:false}];
+      const max=Math.max(100,...chartRows.map(r=>r.result.gross||0),...chartRows.map(r=>r.result.net||0),current.gross||0,current.net||0);
+      const kpis=[
+        ['Dernier net à payer',latest?money(latest.result.net):money(current.net),latest?monthLabel(latest.month):'Simulation actuelle'],
+        ['Évolution vs mois précédent',latest&&prev?fmtDelta(latest.result.net-prev.result.net):'—','Variation du net à payer'],
+        ['Meilleur mois enregistré',rows.length?money(rows.reduce((a,b)=>b.result.net>a.result.net?b:a,rows[0]).result.net):'—',rows.length?monthLabel(rows.reduce((a,b)=>b.result.net>a.result.net?b:a,rows[0]).month):'—'],
+        ['Moyenne du net',rows.length?money(rows.reduce((s,r)=>s+(r.result.net||0),0)/rows.length):money(current.net),rows.length?'Sur les mois enregistrés':'Simulation actuelle']
+      ];
+      const kpiHtml=kpis.map(([t,v,s])=>`<div class="kpi"><span>${esc(t)}</span><strong>${esc(v)}</strong><em>${esc(s)}</em></div>`).join('');
+
+      /* Export PDF robuste : les graphiques sont dessinés en SVG avec des attributs fill/stroke.
+         Cela évite le problème des couleurs/arrière-plans CSS masqués par l'aperçu d'impression. */
+      const chartW=760, chartH=300, ml=56, mr=20, mt=22, mb=48;
+      const plotW=chartW-ml-mr, plotH=chartH-mt-mb, baseY=mt+plotH;
+      const slot=plotW/Math.max(chartRows.length,1), barW=Math.max(10,Math.min(28,slot*.20));
+      const yVal=v=>baseY-(Math.max(0,Number(v||0))/max)*plotH;
+      const grid=[0,.25,.5,.75,1].map(p=>{
+        const y=baseY-p*plotH, val=max*p;
+        return `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${chartW-mr}" y2="${y.toFixed(1)}" stroke="#e1e5f2" stroke-width="1"/><text x="${ml-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="10" fill="#6a7189">${esc(Math.round(val).toLocaleString('fr-FR'))}</text>`;
+      }).join('');
+      const barSvg=chartRows.map((r,i)=>{
+        const cx=ml+i*slot+slot/2;
+        const gross=Number(r.result.gross||0), net=Number(r.result.net||0);
+        const yg=yVal(gross), yn=yVal(net);
+        const hg=Math.max(gross>0?2:0,baseY-yg), hn=Math.max(net>0?2:0,baseY-yn);
+        const lab=r.month?`${r.month.slice(5)}/${r.month.slice(2,4)}`:'Actuel';
+        return `<g><rect x="${(cx-barW-3).toFixed(1)}" y="${yg.toFixed(1)}" width="${barW.toFixed(1)}" height="${hg.toFixed(1)}" rx="5" fill="#2fd9a8"/><rect x="${(cx+3).toFixed(1)}" y="${yn.toFixed(1)}" width="${barW.toFixed(1)}" height="${hn.toFixed(1)}" rx="5" fill="#8b7cf6"/><text x="${cx.toFixed(1)}" y="${chartH-18}" text-anchor="middle" font-size="11" fill="#182033">${esc(lab)}</text></g>`;
+      }).join('');
+      const chartSvg=`<svg class="chart-svg" viewBox="0 0 ${chartW} ${chartH}" width="100%" height="300" role="img" aria-label="Salaire net et brut par mois"><rect x="0" y="0" width="${chartW}" height="${chartH}" fill="#ffffff"/>${grid}<line x1="${ml}" y1="${mt}" x2="${ml}" y2="${baseY}" stroke="#cfd5e8" stroke-width="1.2"/><line x1="${ml}" y1="${baseY}" x2="${chartW-mr}" y2="${baseY}" stroke="#cfd5e8" stroke-width="1.2"/>${barSvg}</svg>`;
+      const circumference=(2*Math.PI*58).toFixed(2), netDash=(circumference*netPct/100).toFixed(2), retDash=(circumference*retPct/100).toFixed(2);
+      const donutSvg=`<svg class="donut-svg" viewBox="0 0 170 170" width="170" height="170" role="img" aria-label="Répartition du brut actuel"><circle cx="85" cy="85" r="58" fill="none" stroke="#eef0f8" stroke-width="28"/><circle cx="85" cy="85" r="58" fill="none" stroke="#8b7cf6" stroke-width="28" stroke-linecap="round" transform="rotate(-90 85 85)" stroke-dasharray="${netDash} ${circumference}"/><circle cx="85" cy="85" r="58" fill="none" stroke="#ff8fa3" stroke-width="28" stroke-linecap="round" transform="rotate(${(-90+netPct*3.6).toFixed(2)} 85 85)" stroke-dasharray="${retDash} ${circumference}"/><circle cx="85" cy="85" r="39" fill="#ffffff"/><text x="85" y="80" text-anchor="middle" font-size="18" font-weight="800" fill="#182033">${f(netPct)}%</text><text x="85" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#6a7189">NET</text></svg>`;
+
+      const historyRows=rows.length?rows.map(r=>`<tr><td>${esc(monthLabel(r.month))}</td><td>${f(r.result.gross)}</td><td>${f(r.result.net)}</td><td>${f((r.result.gross||0)-(r.result.net||0))}</td><td>${r.actual?'Bulletin réel':'Simulation'}</td></tr>`).join(''):`<tr><td colspan="5">Aucun mois enregistré. Le rapport affiche la simulation actuelle.</td></tr>`;
+      const calcHtml=LAST_CALC?renderCalculationDetail(LAST_CALC):'<div class="empty">Lancez un calcul pour afficher le détail complet.</div>';
+      const insights=document.getElementById('salaryInsights')?.innerHTML || '';
+      const compare=document.getElementById('nextCompare')?.innerHTML || '';
+      const report=`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Dashboard salaire - ${esc(reportMonth)}</title><style>
+        *{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{margin:0;background:#f5f6fb;color:#182033;font-family:Arial,Helvetica,sans-serif;font-size:12px}.page{max-width:980px;margin:0 auto;padding:28px}.cover{background:#5b4fe0;color:#fff;border-radius:22px;padding:28px;margin-bottom:18px;box-shadow:0 14px 32px rgba(76,58,220,.22)}h1{margin:0 0 8px;font-size:28px}h2{margin:22px 0 12px;font-size:18px;color:#262b45}.muted{opacity:.88}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi,.card{background:#fff;border:1px solid #e5e7f1;border-radius:16px;padding:14px;box-shadow:0 6px 18px rgba(20,25,40,.06)}.kpi span,.kicker{display:block;text-transform:uppercase;letter-spacing:.06em;font-size:10px;color:#6a7189;font-weight:700}.kpi strong{display:block;margin:8px 0 4px;color:#111827;font-size:18px}.kpi em{font-style:normal;color:#6a7189}.two{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.chart-svg,.donut-svg{display:block;max-width:100%}.legend{display:flex;gap:16px;margin-top:8px;color:#4b5568}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}.donut-wrap{display:flex;align-items:center;gap:16px;min-height:230px}.pill{display:inline-block;border-radius:999px;padding:5px 9px;background:#f0efff;color:#5b4fe0;font-weight:700;margin:3px 5px 3px 0}.history-table-wrap{overflow:visible!important}.history-table,table{width:100%;border-collapse:collapse;background:#fff}.history-table th,.history-table td,th,td{border:1px solid #e1e5f2;padding:8px;text-align:left;vertical-align:top}.history-table th,th{background:#f1f3fb;color:#374151;font-size:11px}.history-table .gain td:last-child,.gain td:last-child{color:#087f5b;font-weight:700}.history-table .deduct td:last-child,.deduct td:last-child{color:#cc4259;font-weight:700}.empty,.empty-state{padding:12px;border-radius:12px;background:#f7f8fc;color:#6a7189}.sub{color:#6a7189}.big{font-size:22px;font-weight:800}.report-only-note{margin-top:16px;color:#6a7189;font-size:11px}@media print{body{background:#fff}.page{padding:0}.cover,.card,.kpi{box-shadow:none}button,.dash-btn,.chips{display:none!important}.grid{break-inside:avoid}.card{break-inside:avoid;page-break-inside:avoid}h2{break-after:avoid}.chart-svg{height:280px}.donut-svg{width:160px;height:160px}}
+      </style></head><body><main class="page"><section class="cover"><h1>Vue détaillée du dashboard salaire</h1><div class="muted">Période : ${esc(reportMonth)} · Généré le ${esc(generatedAt)}</div></section><section class="grid">${kpiHtml}</section><h2>Graphiques du dashboard</h2><section class="two"><div class="card"><div class="kicker">Salaire net et brut par mois</div>${chartSvg}<div class="legend"><span><i class="dot" style="background:#8b7cf6"></i>Net à payer</span><span><i class="dot" style="background:#2fd9a8"></i>Total brut</span></div></div><div class="card"><div class="kicker">Répartition du brut actuel</div><div class="donut-wrap">${donutSvg}<div><p><span class="pill">Net ${f(current.net)} TND</span></p><p><span class="pill">Retenues ${f(totalRet)} TND</span></p><p class="sub">Net : ${f(netPct)}% · Retenues : ${f(retPct)}%</p></div></div></div></section><h2>Comparaison et analyse</h2><section class="card">${compare}</section><section class="card" style="margin-top:12px"><div class="kicker">Pourquoi votre salaire a changé ?</div>${insights}</section><h2>Historique des bulletins</h2><section class="card"><table><thead><tr><th>Mois</th><th>Brut</th><th>Net à payer</th><th>Retenues totales</th><th>Source</th></tr></thead><tbody>${historyRows}</tbody></table></section><h2>Données calculées détaillées</h2><section class="card">${calcHtml}</section><p class="report-only-note">Astuce : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme destination.</p></main><script>window.onload=()=>setTimeout(()=>{window.focus();window.print();},300);<\/script></body></html>`;
+      const win=window.open('', '_blank');
+      if(!win){ toast('Autorisez les pop-ups pour exporter le PDF.','error'); return; }
+      win.document.open(); win.document.write(report); win.document.close();
+      toast('Rapport PDF prêt : choisissez “Enregistrer au format PDF”.','success');
+    }
+    document.getElementById('exportHistoryBtn').addEventListener('click',exportDashboardPdf);
     /* ===== Import des bulletins PDF ===== */
     const PDF_FIELDS = [ // [clé, libellé, motif sur la ligne, type]
       ['net','Net à payer',/net\s*a\s*payer/],
@@ -2255,10 +2304,10 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     async function ensurePdfJs() {
       if (window.pdfjsLib) return window.pdfjsLib;
       for (const version of PDFJS_VERSIONS) {
-        const root = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${version}/legacy/build/`;
+        const root = `https://mozilla.github.io/pdf.js/build/`;
         try {
-          const pdfjs = await import(root + 'pdf.min.mjs');
-          pdfjs.GlobalWorkerOptions.workerSrc = root + 'pdf.worker.min.mjs';
+          const pdfjs = await import(root + 'pdf.mjs');
+          pdfjs.GlobalWorkerOptions.workerSrc = root + 'pdf.worker.mjs';
           return (window.pdfjsLib = pdfjs);
         } catch (err) {
           console.warn('[Concentrix] PDF.js indisponible :', version, err);
