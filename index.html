@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#111420">
-<title>Simulateur de Salaire</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<title>Concentrix — Simulateur de salaire</title>
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
     :root {
         --bg: #111420;
@@ -828,6 +828,106 @@
 *::-webkit-scrollbar-thumb:hover { background: #a99eff; }
 *::-webkit-scrollbar-corner { background: #111420; }
 
+
+
+    /* ===== Correctif visuel bulletin / import PDF ===== */
+    .ledger-row .desc { overflow-wrap: anywhere; }
+    .ledger-row .amount { text-align: right; }
+    .pdf-field span { color: var(--text-soft); line-height: 1.25; }
+    @media (max-width: 420px) {
+        .ledger-row { align-items: flex-start; }
+        .ledger-row .amount { font-size: 12.5px; }
+        .hero-value { font-size: 30px; }
+    }
+
+
+/* ===== Responsive refresh v2 — simulation / comparaison ===== */
+@media (min-width: 860px) {
+  body { min-height:100vh; }
+  .app { max-width:1500px; }
+  .content {
+    grid-template-columns:minmax(390px, 0.88fr) minmax(0, 1.35fr);
+    gap:22px; padding:26px clamp(22px,3vw,48px) 44px;
+  }
+  #screen-saisie, #screen-bulletin { min-width:0; }
+  #screen-bulletin { max-height:calc(100vh - 108px); top:92px; padding-right:5px; }
+  .step { padding:20px 20px 9px; margin-bottom:16px; }
+  .ledger-group { padding:18px 20px; }
+  .ledger-row { gap:16px; }
+  .dashboard-screen { padding:0 clamp(22px,3vw,48px); }
+  .dash-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .dash-layout { grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr); }
+  .tabbar-float { margin-top:18px; }
+}
+@media (min-width: 1280px) {
+  .content { grid-template-columns:minmax(430px, 0.9fr) minmax(0, 1.4fr); }
+  .app { max-width:1600px; }
+  .step, .ledger-group { border-radius:22px; }
+}
+@media (max-width: 859px) {
+  .app { max-width:620px; }
+  .content { padding:8px 14px calc(112px + env(safe-area-inset-bottom)); }
+  .hero-wrap { padding-left:14px; padding-right:14px; }
+  .step { padding:15px 14px 7px; }
+  .field input, .field select, .pdf-field input { font-size:16px; }
+  .dash-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dashboard-actions { width:100%; }
+  .dashboard-actions .dash-btn { flex:1 1 145px; }
+  .month-controls { display:grid; grid-template-columns:1fr; }
+  .month-controls > *, .month-controls input, .month-controls select { width:100%; min-width:0; }
+  .history-table-wrap { overscroll-behavior-x:contain; }
+  .history-table { min-width:560px; }
+  .tabbar-float { max-width:calc(100% - 24px); }
+}
+@media (max-width: 390px) {
+  .content { padding-left:10px; padding-right:10px; }
+  .hero-value { font-size:26px; }
+  .hero-card:not(.hero-card-bottom) { padding:10px 13px; }
+  .dash-card { padding:10px; }
+  .dash-card .big { font-size:19px; }
+  .ledger-row .desc { max-width:66%; }
+}
+
+
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin-bottom:14px}
+.lab h3{font-size:15px;margin-bottom:12px}
+.donut-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+#donut{width:150px;height:150px;overflow:visible}
+#donut circle{fill:none;cursor:pointer;transition:stroke-dasharray .5s,stroke-dashoffset .5s,stroke-width .2s}
+#donut text{fill:var(--text);font:800 18px Manrope,sans-serif}
+#donutKeys{flex:1 1 190px}
+#donutKeys button{display:flex;width:100%;gap:8px;align-items:center;min-height:38px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--text-soft);font:600 12px Manrope,sans-serif;text-align:left;cursor:pointer}
+#donutKeys i{width:9px;height:9px;border-radius:50%;flex:none}#donutKeys span{flex:1}#donutKeys strong{color:var(--text)}
+#donutKeys [aria-pressed=true],.chips [aria-pressed=true]{background:var(--card-2);color:var(--text)}
+.live{font-size:12px;color:var(--text-soft)}.live strong{font-size:24px;color:var(--text);font-variant-numeric:tabular-nums}.live em{font-style:normal;font-weight:800}
+.slide{display:block;font-size:12px;color:var(--text-soft);margin:10px 0}.slide span{display:flex;justify-content:space-between}.slide input{width:100%;min-height:32px;accent-color:var(--violet-2)}
+.chips{display:flex;gap:6px;margin:10px 0}.chips button{border:1px solid var(--border-strong);background:none;color:var(--text-soft);border-radius:99px;padding:7px 12px;font:700 11px Manrope,sans-serif;cursor:pointer}
+.bars{display:flex;gap:6px;overflow-x:auto}
+.bars button{flex:1 0 34px;max-width:72px;background:none;border:0;border-radius:10px;padding:4px;color:var(--text-soft);cursor:pointer}
+.bars [aria-pressed=true]{background:var(--card-2);color:var(--text)}
+.col{display:block;position:relative;height:150px}.col i,.col b{position:absolute;bottom:0;border-radius:6px 6px 2px 2px;animation:grow .55s ease-out;transform-origin:bottom}
+.col i{left:10%;right:10%;background:rgba(47,217,168,.3)}.col b{left:24%;right:24%;background:var(--violet-2)}
+@keyframes grow{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){.col i,.col b{animation:none}#donut circle{transition:none}}
+
+:root[data-theme=light]{--bg:#e9ebf7;--card:#fff;--card-2:#f0f1fa;--border:rgba(28,26,58,.1);--border-strong:rgba(28,26,58,.18);--text:#1c1a3a;--text-soft:#555a78;--text-faint:#6d7291;--gain:#087a5b;--deduct:#b82d4c;--violet-2:#5b4fe0;color-scheme:light}
+[data-theme=light] :is(.tabbar-float,.toast,.toast.ask){background:#fff}
+[data-theme=light] .pdf-upload-icon{color:#5b4fe0}
+.hero-card,.hero-card:not(.hero-card-bottom){background:#f7f7ff;color:#1c1a3a;border-radius:18px 18px 0 0;padding-bottom:22px;box-shadow:none;-webkit-mask:radial-gradient(circle at 8px 100%,#0000 7px,#000 7.5px) -8px 0/16px 100%;mask:radial-gradient(circle at 8px 100%,#0000 7px,#000 7.5px) -8px 0/16px 100%}
+.hero-card :is(.hero-brand,.hero-label,.hero-unit,.hero-stat,.hero-stat strong){color:#1c1a3a}
+.hero-card .hero-badge{display:none}
+.hero-card .hero-stats{border-top:2px dashed rgba(28,26,58,.22)}
+.hero-card .dot.gain{background:#5b4fe0}.hero-card .dot.deduct{background:#ff8fa3}
+.split{height:8px;border-radius:9px;background:#ff8fa3;overflow:hidden;margin-top:8px}.split i{display:block;height:100%;width:0;background:#5b4fe0;transition:width .5s}
+.goal{background:var(--card);border-left:5px solid var(--violet);border-radius:6px 18px 18px 6px;padding:14px 16px;margin-bottom:14px}
+.goal label{font-size:14px;font-weight:800;display:block;margin-bottom:8px}
+.goal input{width:100%;min-height:44px;border:0;border-bottom:2px solid var(--border-strong);background:none;color:var(--text);font:800 24px Manrope,sans-serif}
+.goal p{font-size:12px;line-height:1.6;color:var(--text-soft);margin:8px 0 0}
+.meter{height:12px;border-radius:9px;background:var(--card-2);overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:var(--gain);transition:width .6s}
+#themeBtn{position:fixed;z-index:50;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);background:var(--card);color:var(--text);font-size:20px;cursor:pointer}
+@media(min-width:860px){#themeBtn{bottom:20px}}
+@media(prefers-reduced-motion:reduce){.split i,.meter i{transition:none}}
+.dash-btn.primary,#screen-saisie .step .dash-btn.primary{color:#fff}
 </style>
 </head>
 <body>
@@ -857,14 +957,21 @@
           <button class="dash-btn primary" id="recalculateBtn" type="button">Recalculer mon salaire</button>
         </div>
 
+        <div class="goal">
+            <label for="goal">Mon objectif net (TND)</label>
+            <input type="number" id="goal" inputmode="decimal" min="0" step="50" placeholder="ex. 1500">
+            <div class="meter" id="meter" role="progressbar" aria-label="Objectif atteint" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+            <p id="goalText">Indiquez le net que vous visez ce mois-ci.</p>
+        </div>
+
         <div class="step">
             <h2><span class="step-num">1</span>Situation familiale</h2>
             <div class="field">
                 <label for="situationMaritale">Statut marital</label>
                 <div class="field-control">
                     <select id="situationMaritale">
-                        <option value="300.000">Marié(e) / Chef de famille</option>
-                        <option value="0.000">Célibataire / Non chef de famille</option>
+                        <option value="chef_famille">Marié(e) / Chef de famille</option>
+                        <option value="non_chef_famille" selected>Célibataire / Non chef de famille</option>
                     </select>
                 </div>
             </div>
@@ -942,7 +1049,7 @@
             </div>
             <div class="field" style="flex-direction:column; align-items:stretch; gap:4px;">
                 <label style="margin:0;">Prime d'assiduité (240.000 TND)</label>
-                <span id="hintAssiduite" style="font-size:11px; color:var(--gain);">Acquise (0 jour d'absence et ≤ 4h manquantes WFM)</span>
+                <span id="hintAssiduite" style="font-size:11px; color:var(--gain);">Acquise (absences + heures manquantes ≤ 4h)</span>
             </div>
             <div class="field">
                 <label for="joursAbsenceTotal">Jours d'absence (total du mois)</label>
@@ -983,7 +1090,7 @@
             </div>
             <div class="const-row"><span>Indemnité de présence</span><span class="const-value">6.080 TND</span></div>
             <div class="const-row"><span>Indemnité de transport</span><span class="const-value">20.000 TND</span></div>
-            <div class="const-row"><span>Prime assiduité (0 abs. et ≤ 4h WFM)</span><span class="const-value"><span id="outAssiduiteConst">240.000</span> TND</span></div>
+            <div class="const-row"><span>Prime assiduité (abs. + WFM ≤ 4h)</span><span class="const-value"><span id="outAssiduiteConst">240.000</span> TND</span></div>
             <div class="field toggle-row">
                 <div style="display:flex; flex-direction:column; gap:2px;">
                     <label for="langueEligible" style="margin:0;">Prime de langue anglais</label>
@@ -1031,7 +1138,7 @@
             <h3>Charges &amp; impôts</h3>
             <div class="ledger-row deduct"><span class="desc">Cotisation CNSS (9.68%)<span class="base"><span id="outBaseCnss">0.000</span> TND base</span></span><span class="amount">− <span id="outCnss">0.000</span> TND</span></div>
             <div class="ledger-row deduct"><span class="desc">Retenue IRPP (selon barème)<span class="base"><span id="outBaseIrpp">0.000</span> TND base</span></span><span class="amount">− <span id="outIrpp">0.000</span> TND</span></div>
-            <div class="ledger-row deduct"><span class="desc">Contribution CSS (0.50%)</span><span class="amount">− <span id="outCss">0.000</span> TND</span></div>
+            <div class="ledger-row deduct"><span class="desc">Contribution CSS<span class="base"><span id="cssRate">1.00</span>% de la base fiscale annuelle mensualisée</span></span><span class="amount">− <span id="outCss">0.000</span> TND</span></div>
         </div>
 
         <div class="ledger-total">
@@ -1074,6 +1181,7 @@
         <div><h2>Évolution de votre salaire</h2><p>Historique mensuel, explication des variations et simulation du prochain mois.</p></div>
         <div class="dashboard-actions">
           <button class="dash-btn" id="exportHistoryBtn" type="button">Exporter les données</button>
+          <label class="dash-btn">Importer JSON<input type="file" id="jsonFile" accept=".json" hidden></label>
           <button class="dash-btn primary" id="saveMonthBtn" type="button">Enregistrer ce mois</button>
         </div>
       </div>
@@ -1094,6 +1202,10 @@
         <div class="dash-card"><div class="kicker">Évolution vs mois précédent</div><div class="big" id="dashNetChange">—</div><div class="sub">Variation du net à payer</div></div>
         <div class="dash-card"><div class="kicker">Meilleur mois enregistré</div><div class="big" id="dashBestNet">—</div><div class="sub" id="dashBestMonth">—</div></div>
         <div class="dash-card"><div class="kicker">Moyenne du net</div><div class="big" id="dashAverageNet">—</div><div class="sub">Sur les mois enregistrés</div></div>
+      </div>
+      <div class="lab">
+        <div class="dash-card"><h3>Où va votre brut</h3><div class="donut-row"><svg id="donut" viewBox="0 0 120 120" role="img" aria-label="Répartition du brut"></svg><div id="donutKeys"></div></div></div>
+        <div class="dash-card"><h3>Et si… ?</h3><div class="live">Net simulé <strong id="liveNet">0.000</strong> TND <em id="liveDelta"></em></div><div id="sliders"></div><button type="button" class="dash-btn" id="resetSim">Annuler mes essais</button></div>
       </div>
       <div class="dash-layout">
         <div class="dash-card">
@@ -1132,7 +1244,7 @@
         <img src="https://avatars.githubusercontent.com/u/32736345?v=4" alt="Yosri GHAMMOURI logo">
         <span>YG Developpement™</span>
     </div>
-    © 2027 • Tous droits réservés.
+    © 2027 • Tous droits réservés.<br>Outil non officiel, non affilié à Concentrix. Montants estimés.
     <div class="contact-wrap">
         <a class="contact-btn instagram"
            href="https://instagram.com/yosrii__"
@@ -1171,6 +1283,7 @@
     </footer>
 
     <!-- ===================== NAVIGATION FLOTTANTE ===================== -->
+    <button type="button" id="themeBtn"></button>
     <nav class="tabbar-float">
         <button class="tab-btn active" data-target="screen-saisie" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -1188,7 +1301,6 @@
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 window.addEventListener('error', event => console.error('[Concentrix] Erreur JavaScript:', event.error || event.message));
 /* ============================================================================
@@ -1219,11 +1331,34 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     const PRIME_DIMANCHE = 25.000;             // TND / dimanche travaillé
     const TAUX_CNSS = 0.0968;                  // Cotisation salariale CNSS (9.68%)
     const TAUX_ASSURANCE = 0.0755;             // Assurance groupe = 7.55% du Brut
-    const TAUX_CSS = 0.005;                    // Contribution sociale de solidarité (0.5%)
+    const tauxCss = (mois, base) => base <= 5000 ? 0 : ((mois || new Date().toISOString().slice(0,7)) >= '2027' ? 0.01 : 0.005);
     const PLAFOND_FRAIS_PRO = 2000.000;        // Plafond annuel des frais professionnels
     const DEDUCTION_PAR_ENFANT = 100.000;      // TND / enfant à charge, dans la limite de :
     const MAX_ENFANTS_DEDUCTIBLES = 4;
     const SALAIRE_BASE_REFERENCE = 823.248;    // Salaire de référence pour les taux proportionnels
+
+    const DEDUCTION_CHEF_FAMILLE = 300.000;     // Déduction fiscale annuelle chef de famille
+
+    function toNumber(value, fallback = 0) {
+        if (typeof value === 'string') value = value.replace(',', '.');
+        const n = Number(value);
+        return Number.isFinite(n) ? n : fallback;
+    }
+
+    function clampNumber(value, min, max, fallback = 0) {
+        const n = toNumber(value, fallback);
+        return Math.min(Math.max(n, min), max);
+    }
+
+    function normalizeSituationMaritale(value) {
+        // Compatibilité avec les anciennes sauvegardes locales qui stockaient 300.000 / 0.000.
+        if (value === 'chef_famille' || value === '300.000' || Number(value) === DEDUCTION_CHEF_FAMILLE) return 'chef_famille';
+        return 'non_chef_famille';
+    }
+
+    function getDeductionChefFamille(value) {
+        return normalizeSituationMaritale(value) === 'chef_famille' ? DEDUCTION_CHEF_FAMILLE : 0;
+    }
 
 
     /* ===== 2. RÉFÉRENCES DOM ===== */
@@ -1281,24 +1416,28 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
 
     /* ===== 5. FONCTIONS DE CALCUL ===== */
 
-    // 5.1 — Lit tous les champs de saisie et renvoie leurs valeurs numériques
+    // 5.1 — Lit tous les champs de saisie, normalise et sécurise les valeurs numériques
     function lireLesSaisies() {
+        const situationMaritale = normalizeSituationMaritale(inSituationMaritale.value);
+        if (inSituationMaritale.value !== situationMaritale) inSituationMaritale.value = situationMaritale;
+
         return {
-            baseSalary: parseFloat(inBaseSalary.value) || 0,
-            hrsNuit: parseFloat(inHeuresNuit.value) || 0,
-            nbrDim: parseFloat(inDimanches.value) || 0,
-            jFeries: parseFloat(inJoursFeries.value) || 0,
-            hSup125: parseFloat(inHSup125.value) || 0,
-            hSup150: parseFloat(inHSup150.value) || 0,
-            hrsWfm: parseFloat(inWfm.value) || 0,
-            pctProd: parseFloat(inProductivite.value) || 0,
-            valRappels: parseFloat(inRappels.value) || 0,
-            valAvances: parseFloat(inAvances.value) || 0,
-            valPertes: parseFloat(inPertes.value) || 0,
-            deductionChefFamille: parseFloat(inSituationMaritale.value) || 0,
-            nbrEnfants: Math.min(parseInt(inEnfantsACharge.value) || 0, MAX_ENFANTS_DEDUCTIBLES),
+            baseSalary: clampNumber(inBaseSalary.value, 0, 999999, 0),
+            hrsNuit: clampNumber(inHeuresNuit.value, 0, 999, 0),
+            nbrDim: clampNumber(inDimanches.value, 0, 5, 0),
+            jFeries: clampNumber(inJoursFeries.value, 0, 31, 0),
+            hSup125: clampNumber(inHSup125.value, 0, 999, 0),
+            hSup150: clampNumber(inHSup150.value, 0, 999, 0),
+            hrsWfm: clampNumber(inWfm.value, 0, 999, 0),
+            pctProd: clampNumber(inProductivite.value, 0, 1, 0),
+            valRappels: clampNumber(inRappels.value, 0, 999999, 0),
+            valAvances: clampNumber(inAvances.value, 0, 999999, 0),
+            valPertes: clampNumber(inPertes.value, 0, 999999, 0),
+            situationMaritale,
+            deductionChefFamille: getDeductionChefFamille(situationMaritale),
+            nbrEnfants: Math.round(clampNumber(inEnfantsACharge.value, 0, MAX_ENFANTS_DEDUCTIBLES, 0)),
             langueEligible: inLangueEligible.checked,
-            jAbs: parseFloat(inJoursAbsenceTotal.value) || 0
+            jAbs: clampNumber(inJoursAbsenceTotal.value, 0, 31, 0)
         };
     }
 
@@ -1391,45 +1530,166 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         };
     }
 
-    // 5.9 — IRPP et CSS (0.5% calculé directement sur le salaire imposable)
-    // Fiscalité : CSS mensuelle sur le salaire imposable ; IRPP annualisé.
-    // Si un cumul annuel est fourni par le dernier bulletin, on l'utilise comme
-    // base de projection (cumul / mois écoulés * 12), sinon projection du mois courant.
-    // IRPP et CSS calés sur le dernier bulletin réel : mêmes saisies = mêmes montants.
-    // Seul l'écart d'imposable est calculé avec le barème.
-    function dernierBulletin() {
-        return getHistory().filter(r => r.actual).pop() || null;
+    // 5.9 — IRPP et CSS
+    // Méthode corrigée d'après les bulletins réels Concentrix.
+    // Objectif : mêmes données que le PDF = mêmes IRPP/CSS que le PDF.
+    // Si un bulletin réel est importé, il sert d'ancre fiscale ; la simulation
+    // ajoute uniquement l'écart théorique lié au nouveau salaire imposable.
+    function getActualHistorySorted() {
+        return getHistory()
+            .filter(r =>
+                r &&
+                r.actual &&
+                r.month &&
+                r.result &&
+                Number.isFinite(Number(r.result.irpp)) &&
+                Number.isFinite(Number(r.result.css)) &&
+                Number.isFinite(Number(r.result.gross)) &&
+                Number.isFinite(Number(r.result.cnss))
+            )
+            .sort((a, b) => a.month.localeCompare(b.month));
     }
-    function calculerImpots(salaireImposable, saisies) {
-        const abattements = saisies.deductionChefFamille + saisies.nbrEnfants * DEDUCTION_PAR_ENFANT;
-        const bareme = imposable => {
-            const annuel = imposable * 12;
-            const net = Math.max(0, annuel - Math.min(annuel * 0.10, PLAFOND_FRAIS_PRO) - abattements);
-            return { irpp: calculerIrppAnnuel(net) / 12, css: net * TAUX_CSS / 12 };
-        };
-        const cible = document.getElementById('recordMonth').value;
-        const cumul = getHistory().filter(r => r.actual && r.annual && r.annual.grossYtd && r.month < cible && r.month.slice(0,4) === cible.slice(0,4)).pop();
-        if (cumul) {
-            // Régularisation : impôt annuel projeté moins le déjà retenu, réparti sur les mois restants.
-            const a = cumul.annual, reste = 12 - Number(cumul.month.slice(5));
-            const annuel = a.taxableYtd + salaireImposable * reste;
-            const net = Math.max(0, annuel - Math.min(annuel * 0.10, PLAFOND_FRAIS_PRO) - abattements);
-            const irppAn = calculerIrppAnnuel(net), cssAn = net * TAUX_CSS;
-            const dejaRetenu = a.employeeChargesYtd - (a.grossYtd - a.taxableYtd); // charges - CNSS
-            const duMois = Math.max(0, irppAn + cssAn - dejaRetenu) / reste;
-            const part = irppAn + cssAn ? cssAn / (irppAn + cssAn) : 0;
-            // CSS : même taux effectif que sur le dernier bulletin (CSS / salaire imposable).
-            const css = cumul.result.css * salaireImposable / (cumul.result.gross - cumul.result.cnss);
-            return { irpp: duMois * (1 - part), css };
-        }
-        const actuel = bareme(salaireImposable);
-        const ref = dernierBulletin();
-        if (!ref) return actuel;
-        const impRef = ref.result.gross - ref.result.cnss;
-        const base = bareme(impRef);
+
+    function findActualMonth(moisCible) {
+        if (!moisCible) return null;
+        return getActualHistorySorted().find(r => r.month === moisCible) || null;
+    }
+
+    function findPreviousActualMonth(moisCible) {
+        const rows = getActualHistorySorted();
+        if (!rows.length) return null;
+
+        // Sans mois cible, on utilise le dernier bulletin réel disponible.
+        if (!moisCible) return rows[rows.length - 1];
+
+        const sameYearRows = rows.filter(r =>
+            r.month < moisCible &&
+            r.month.slice(0, 4) === moisCible.slice(0, 4)
+        );
+
+        // Priorité au dernier bulletin antérieur de la même année fiscale.
+        if (sameYearRows.length) return sameYearRows[sameYearRows.length - 1];
+
+        // Fallback : dernier bulletin antérieur, même s'il appartient à une autre année.
+        const previousRows = rows.filter(r => r.month < moisCible);
+        if (previousRows.length) return previousRows[previousRows.length - 1];
+
+        return null;
+    }
+
+    function dernierBulletinAvant(moisCible) {
+        return findPreviousActualMonth(moisCible);
+    }
+
+    function dernierBulletin() {
+        const rows = getActualHistorySorted();
+        return rows.length ? rows[rows.length - 1] : null;
+    }
+
+    function nearlyEqual(a, b, tolerance = 0.010) {
+        return Math.abs(Number(a || 0) - Number(b || 0)) <= tolerance;
+    }
+
+    function calculerDetailFiscal(salaireImposableMensuel, saisies) {
+        const revenuMensuel = Math.max(0, toNumber(salaireImposableMensuel));
+        const revenuAnnuel = revenuMensuel * 12;
+        const fraisProfessionnels = Math.min(revenuAnnuel * 0.10, PLAFOND_FRAIS_PRO);
+        const deductionChef = Math.max(0, toNumber(saisies.deductionChefFamille));
+        const enfantsRetenus = Math.min(Math.max(0, Number(saisies.nbrEnfants || 0)), MAX_ENFANTS_DEDUCTIBLES);
+        const deductionEnfants = enfantsRetenus * DEDUCTION_PAR_ENFANT;
+        const deductionsFamille = deductionChef + deductionEnfants;
+        const baseFiscaleAnnuelle = Math.max(0, revenuAnnuel - fraisProfessionnels - deductionsFamille);
+
         return {
-            irpp: Math.max(0, ref.result.irpp + actuel.irpp - base.irpp),
-            css: Math.max(0, ref.result.css + actuel.css - base.css)
+            revenuMensuel,
+            revenuAnnuel,
+            fraisProfessionnels,
+            deductionChef,
+            enfantsRetenus,
+            deductionEnfants,
+            deductionsFamille,
+            baseFiscaleAnnuelle
+        };
+    }
+
+    function calculerBaseFiscaleAnnuelle(salaireImposableMensuel, saisies) {
+        return calculerDetailFiscal(salaireImposableMensuel, saisies).baseFiscaleAnnuelle;
+    }
+
+    function calculerImpotsTheoriques(salaireImposableMensuel, saisies, mois) {
+        const detailFiscal = calculerDetailFiscal(salaireImposableMensuel, saisies);
+        const irppAnnuel = calculerIrppAnnuel(detailFiscal.baseFiscaleAnnuelle);
+        const cssAnnuelle = detailFiscal.baseFiscaleAnnuelle * tauxCss(mois, detailFiscal.baseFiscaleAnnuelle);
+
+        return {
+            detailFiscal,
+            baseFiscaleAnnuelle: detailFiscal.baseFiscaleAnnuelle,
+            irppAnnuel,
+            cssAnnuelle,
+            irpp: irppAnnuel / 12,
+            css: cssAnnuelle / 12
+        };
+    }
+
+    function normaliserSaisiesFiscalesDepuisHistorique(row, fallbackSaisies) {
+        const inputs = row && row.inputs ? row.inputs : {};
+        const situationMaritale = normalizeSituationMaritale(inputs.situationMaritale ?? fallbackSaisies.situationMaritale ?? 'non_chef_famille');
+        const deductionChefFamille = getDeductionChefFamille(situationMaritale);
+        const nbrEnfants = Math.min(
+            Math.max(0, parseInt(inputs.enfantsACharge ?? fallbackSaisies.nbrEnfants ?? 0, 10) || 0),
+            MAX_ENFANTS_DEDUCTIBLES
+        );
+
+        return {
+            ...fallbackSaisies,
+            situationMaritale,
+            deductionChefFamille,
+            nbrEnfants
+        };
+    }
+
+    function memeSituationFamiliale(row, saisies) {
+        if (!row || !row.inputs) return true;
+        const ref = normaliserSaisiesFiscalesDepuisHistorique(row, saisies);
+        return normalizeSituationMaritale(ref.situationMaritale) === normalizeSituationMaritale(saisies.situationMaritale) &&
+               Number(ref.nbrEnfants || 0) === Number(saisies.nbrEnfants || 0);
+    }
+
+    function calculerImpots(salaireImposable, saisies) {
+        // La simulation reste indépendante du bulletin importé : on calcule d'abord
+        // l'impôt théorique sur les données saisies, puis on calibre l'écart à
+        // partir du dernier bulletin réel antérieur au mois simulé.
+        const moisCible = document.getElementById('recordMonth')?.value || '';
+        const actuel = calculerImpotsTheoriques(salaireImposable, saisies, moisCible);
+        const ref = findPreviousActualMonth(moisCible) || dernierBulletin();
+
+        if (!ref) {
+            return {
+                irpp: Math.max(0, actuel.irpp),
+                css: Math.max(0, actuel.css),
+                irppAnnuel: Math.max(0, actuel.irppAnnuel),
+                cssAnnuelle: Math.max(0, actuel.cssAnnuelle),
+                detailFiscal: actuel.detailFiscal,
+                methode: 'Barème théorique : importez un bulletin réel pour calibrer IRPP et CSS.',
+                reference: null
+            };
+        }
+
+        const imposableRef = Math.max(0, Number(ref.result.gross || 0) - Number(ref.result.cnss || 0));
+        const saisiesRef = normaliserSaisiesFiscalesDepuisHistorique(ref, saisies);
+        const theoriqueRef = calculerImpotsTheoriques(imposableRef, saisiesRef, ref.month);
+        const irppCorrige = Number(ref.result.irpp || 0) + (actuel.irpp - theoriqueRef.irpp);
+        const cssCorrige = actuel.css > 0 ? Number(ref.result.css || 0) + (actuel.css - theoriqueRef.css) : 0;
+
+        return {
+            irpp: Math.max(0, irppCorrige),
+            css: Math.max(0, cssCorrige),
+            irppAnnuel: Math.max(0, irppCorrige) * 12,
+            cssAnnuelle: Math.max(0, cssCorrige) * 12,
+            detailFiscal: actuel.detailFiscal,
+            detailFiscalReference: theoriqueRef.detailFiscal,
+            methode: `IRPP/CSS calibrés sur le dernier bulletin réel (${monthLabel(ref.month)}), puis ajustés selon la base imposable simulée.`,
+            reference: ref.month
         };
     }
 
@@ -1441,6 +1701,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     }
 
     /* ===== 6. ORCHESTRATION =====*/
+    let LAST_CALC = null;
     
     function calculateSalary() {
         const saisies = lireLesSaisies();
@@ -1461,15 +1722,22 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         const { baseCnss, cnss } = calculerCnss(totalBrut, avTr, av_ass);
 
         const salaireImposable = totalBrut - cnss;
-        const { irpp, css } = calculerImpots(salaireImposable, saisies);
+        const impots = calculerImpots(salaireImposable, saisies);
+        const { irpp, css } = impots;
 
         const { salaireNet, netAPayer } = calculerNet(totalBrut, cnss, irpp, css, av_ass, avTr, retenueSalTr, saisies);
 
-        afficherResultats({
+        LAST_CALC = {
             saisies, taux, avTr, retenueSalTr, valProd, valLangue, primeAssiduite, gains, retenues,
             av_ass, totalBrut, baseCnss, cnss, salaireImposable, irpp, css,
+            irppAnnuel: impots.irppAnnuel, cssAnnuelle: impots.cssAnnuelle,
+            detailFiscal: impots.detailFiscal,
+            methodeImpots: impots.methode,
+            referenceImpots: impots.reference,
             salaireNet, netAPayer
-        });
+        };
+
+        afficherResultats(LAST_CALC);
     }
 
 
@@ -1483,10 +1751,10 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         set('outAssiduiteConst', r.primeAssiduite.currentAssiduitePrime);
         const hintEl = document.getElementById('hintAssiduite');
         if (r.primeAssiduite.estEligible) {
-            hintEl.innerText = "Acquise : 240.000 TND (0 jour d'absence et ≤ 4h manquantes)";
+            hintEl.innerText = "Acquise : 240.000 TND (absences + heures manquantes ≤ 4h, 1 jour = 8h)";
             hintEl.style.color = "var(--gain)";
         } else {
-            hintEl.innerText = "Perdue : 0.000 TND (absence > 0 ou heures manquantes > 4h)";
+            hintEl.innerText = "Perdue : 0.000 TND (absences + heures manquantes > 4h)";
             hintEl.style.color = "var(--deduct)";
         }
         set('outProductivite', r.valProd);
@@ -1531,6 +1799,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         set('outRetenuesHero2', r.totalBrut - r.netAPayer);
         if (!(r.saisies.baseSalary > 0)) document.querySelectorAll('[id^="out"]').forEach(e => e.textContent = '0.000');
         renderNext();
+        onCalc(r);
     }
 
 
@@ -1683,16 +1952,25 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       const data={}; HISTORY_FIELDS.forEach(id=>{ const el=document.getElementById(id); data[id]=el.type==='checkbox'?el.checked:el.value; }); return data;
     }
     function applyInputs(data) {
-      HISTORY_FIELDS.forEach(id=>{ if(data[id]===undefined)return; const el=document.getElementById(id); if(el.type==='checkbox')el.checked=!!data[id]; else el.value=data[id]; });
+      HISTORY_FIELDS.forEach(id=>{
+        if(data[id]===undefined)return;
+        const el=document.getElementById(id);
+        if(el.type==='checkbox') el.checked=!!data[id];
+        else if(id==='situationMaritale') el.value=normalizeSituationMaritale(data[id]);
+        else el.value=data[id];
+      });
       calculateSalary();
     }
     function readResult() {
       const v=id=>Number(document.getElementById(id).innerText.replace(',','.'))||0;
       return {net:v('outNetAPayer'),gross:v('outTotalBrut'),netSalary:v('outSalaireNet'),cnss:v('outCnss'),irpp:v('outIrpp'),css:v('outCss'),assurance:v('outRetenueAssurance'),absence:v('outRetenueAbs'),wfm:v('outRetenueWFM'),productivity:v('outProductivite'),language:v('outLangue'),attendance:v('outAssiduite'),night:v('outGainNuit'),sunday:v('outGainDim'),holiday:v('outGainFerie'),overtime125:v('outGainSup125'),overtime150:v('outGainSup150'),advances:v('outRetenueAvance'),losses:v('outRetenuePertes'),meal:v('outAvTrRetenue'),mealShare:v('outPartSalTR')};
     }
-    function saveCurrentMonth() {
+    async function saveCurrentMonth() {
       const month=document.getElementById('recordMonth').value;
       if(!month){ toast('Choisissez le mois à enregistrer.','error'); return; }
+      if(!(Number(document.getElementById('baseSalaryInput').value)>0)){ toast('Saisissez le salaire de base avant d’enregistrer.','error'); return; }
+      const old=getHistory().find(x=>x.month===month);
+      if(old && !await askToast(old.actual?`${monthLabel(month)} contient un bulletin réel. Le remplacer par une simulation ?`:`Remplacer la simulation de ${monthLabel(month)} ?`,'Remplacer')) return;
       const rows=getHistory(), entry={month,inputs:captureInputs(),result:readResult(),updatedAt:new Date().toISOString()};
       const idx=rows.findIndex(x=>x.month===month); if(idx>=0)rows[idx]=entry; else rows.push(entry);
       rows.sort((a,b)=>a.month.localeCompare(b.month)); putHistory(rows); renderDashboard();
@@ -1709,8 +1987,9 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     }
     function fmtDelta(n) { return `${n>0?'+':''}${money(n)}`; }
     function renderNext() {
-      const host=document.getElementById('nextCompare'), ref=dernierBulletin();
-      if(!ref){host.innerHTML='<div class="empty-state">Importez un bulletin pour comparer.</div>';return;}
+      const host=document.getElementById('nextCompare'), ref=findPreviousActualMonth(document.getElementById('recordMonth')?.value || '') || dernierBulletin();
+      if(!LAST_CALC) return;
+      if(!ref){host.innerHTML='<div class="empty-state">Importez un bulletin pour comparer. Le détail de calcul s’affichera ici pour la prochaine paie.</div>'+renderCalculationDetail(LAST_CALC);return;}
       const now=readResult(), before=ref.result, d=now.net-before.net;
       const lines=[['Net à payer','net'],['Total brut','gross'],['Prime d’assiduité','attendance'],['Prime de langue','language'],['Productivité','productivity'],['Heures de nuit','night'],['Dimanches','sunday'],['Jours fériés','holiday'],['Heures sup. 125%','overtime125'],['Heures sup. 150%','overtime150'],['Absences (jours)','absence',1],['Heures manquantes','wfm',1],['CNSS','cnss',1],['IRPP','irpp',1],['CSS','css',1],['Avances','advances',1],['Pertes','losses',1]];
       const max=Math.max(before.net,now.net,1);
@@ -1719,7 +1998,58 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         +bar('Dernier',before.net,'#6a7189')+bar('Simulation',now.net,'#8b7cf6')
         +`<div class="history-table-wrap"><table class="history-table" style="min-width:0;width:100%"><thead><tr><th>Poste</th><th>Dernier</th><th>Simulé</th><th>Écart</th></tr></thead><tbody>`
         +lines.filter(([,k])=>before[k]||now[k]).map(([l,k,cost])=>{const x=(now[k]||0)-(before[k]||0), good=cost?x<0:x>0, c=Math.abs(x)<0.002?'var(--text-faint)':good?'var(--gain)':'var(--deduct)', f=n=>Number(n||0).toFixed(3);return `<tr><td>${l}</td><td>${f(before[k])}</td><td>${f(now[k])}</td><td style="color:${c}">${Math.abs(x)<0.002?'=':(x>0?'+':'')+f(x)}</td></tr>`;}).join('')
-        +'</tbody></table></div>';
+        +'</tbody></table></div>'
+        +renderCalculationDetail(LAST_CALC);
+    }
+
+    function renderCalculationDetail(r) {
+      const f=n=>Number(n||0).toFixed(3);
+      const mois=monthLabel(document.getElementById('recordMonth')?.value || '');
+      const df=r.detailFiscal || calculerDetailFiscal(r.salaireImposable || 0, r.saisies || {});
+      const row=(label,base,amount,type='')=>`<tr class="${type}"><td>${label}</td><td>${base||'—'}</td><td>${f(amount)}</td></tr>`;
+      const statut=normalizeSituationMaritale(r.saisies.situationMaritale)==='chef_famille'?'Chef de famille':'Non chef de famille';
+      return `<div class="history-table-wrap" style="margin-top:12px">
+        <table class="history-table" style="min-width:0;width:100%">
+          <thead><tr><th colspan="3">Détail de calcul — prochaine paie (${mois})</th></tr><tr><th>Étape</th><th>Base / règle</th><th>Montant TND</th></tr></thead>
+          <tbody>
+            ${row('Salaire de base','Fixe mensuel',r.saisies.baseSalary,'gain')}
+            ${row('Indemnité présence','Fixe',PRESENCE_INDEMNITY,'gain')}
+            ${row('Indemnité transport','Fixe',TRANSPORT_INDEMNITY,'gain')}
+            ${row('Prime assiduité',r.primeAssiduite.estEligible?'Éligible':'Non éligible',r.primeAssiduite.currentAssiduitePrime,r.primeAssiduite.estEligible?'gain':'')}
+            ${row('Prime de langue',r.saisies.langueEligible?'Proratisée présence':'Non cochée',r.valLangue,'gain')}
+            ${row('Productivité',`${(r.saisies.pctProd*100).toFixed(1)}% du salaire de base`,r.valProd,'gain')}
+            ${row('Heures de nuit',`${f(r.saisies.hrsNuit)} h × ${f(r.taux.tauxMajorationNuit)}`,r.gains.gainNuit,'gain')}
+            ${row('Dimanches',`${f(r.saisies.nbrDim)} j × ${f(PRIME_DIMANCHE)}`,r.gains.gainDim,'gain')}
+            ${row('Jours fériés',`${f(r.saisies.jFeries)} j × ${f(r.taux.tauxJournalierBase)}`,r.gains.gainFerie,'gain')}
+            ${row('Heures sup. 125%',`${f(r.saisies.hSup125)} h × ${f(r.taux.tauxHoraireBase)} × 125%`,r.gains.gainSup125,'gain')}
+            ${row('Heures sup. 150%',`${f(r.saisies.hSup150)} h × ${f(r.taux.tauxHoraireBase)} × 150%`,r.gains.gainSup150,'gain')}
+            ${row('Rappels divers','Saisie manuelle',r.saisies.valRappels,'gain')}
+            ${row('Absences',`${f(r.saisies.jAbs)} j × ${f(r.taux.tauxJournalierBase)}`,-r.retenues.retenueAbs,'deduct')}
+            ${row('Heures manquantes WFM',`${f(r.saisies.hrsWfm)} h × ${f(r.taux.tauxHoraireBase)}`,-r.retenues.retenueWfm,'deduct')}
+            ${row('Avantage tickets restaurant',`${f(Math.max(0,JOURS_TR_BASE-r.saisies.jAbs))} tickets`,r.avTr,'gain')}
+            ${row('Assurance groupe — avantage',`${(TAUX_ASSURANCE*100).toFixed(2)}% de la base assurance`,r.av_ass,'gain')}
+            ${row('Total brut','Brut soumis CNSS + avantages',r.totalBrut,'gain')}
+            ${row('CNSS',`${(TAUX_CNSS*100).toFixed(2)}% de ${f(r.baseCnss)}`,-r.cnss,'deduct')}
+            ${row('Salaire imposable mensuel','Total brut - CNSS',r.salaireImposable)}
+            ${row('Revenu imposable annuel',`${f(df.revenuMensuel)} × 12`,df.revenuAnnuel)}
+            ${row('Frais professionnels','10% plafonné à 2 000 TND/an',-df.fraisProfessionnels,'deduct')}
+            ${row('Déduction chef de famille',statut,-df.deductionChef,'deduct')}
+            ${row('Déduction enfants',`${df.enfantsRetenus} enfant(s) × ${f(DEDUCTION_PAR_ENFANT)}`,-df.deductionEnfants,'deduct')}
+            ${row('Base fiscale annuelle','Après frais et déductions',df.baseFiscaleAnnuelle)}
+            ${row('IRPP annuel estimé',r.methodeImpots || 'Barème progressif',r.irppAnnuel || r.irpp*12,'deduct')}
+            ${row('IRPP mensuel','IRPP annuel / 12',-r.irpp,'deduct')}
+            ${row('CSS annuelle estimée',`${(tauxCss(document.getElementById('recordMonth').value, df.baseFiscaleAnnuelle)*100).toFixed(2)}% base fiscale`,r.cssAnnuelle || r.css*12,'deduct')}
+            ${row('CSS mensuelle','CSS annuelle / 12',-r.css,'deduct')}
+            ${row('Salaire net','Brut - CNSS - IRPP - CSS',r.salaireNet)}
+            ${row('Retenue assurance','Avantage assurance repris en retenue',-r.av_ass,'deduct')}
+            ${row('Retenue tickets restaurant','Avantage TR repris en retenue',-r.avTr,'deduct')}
+            ${row('Part salariale TR',`${f(r.retenueSalTr/Math.max(1,Math.round(Math.max(0,JOURS_TR_BASE-r.saisies.jAbs))))} TND / ticket`,-r.retenueSalTr,'deduct')}
+            ${row('Avances','Saisie manuelle',-r.saisies.valAvances,'deduct')}
+            ${row('Détériorations / pertes','Saisie manuelle',-r.saisies.valPertes,'deduct')}
+            ${row('Net à payer estimé','Salaire net - retenues finales',r.netAPayer,'gain')}
+          </tbody>
+        </table>
+      </div>`;
     }
     function renderDashboard() {
       renderNext();
@@ -1735,13 +2065,17 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       set('dashAverageNet',rows.length?money(rows.reduce((s,r)=>s+r.result.net,0)/rows.length):'—');
       renderChart(rows); renderInsights(rows); renderTable(rows,selector.value);
     }
-    function renderChart(rows) {
-      const host=document.getElementById('salaryChart'); if(!rows.length){host.innerHTML='<div class="empty-state">Enregistrez au moins un mois pour afficher le graphique.</div>';return;}
-      const W=640,H=220,L=48,R=12,T=18,B=42, vals=rows.flatMap(r=>[r.result.net,r.result.gross]), max=Math.max(100,...vals)*1.12, x=i=>L+(rows.length===1?(W-L-R)/2:i*(W-L-R)/(rows.length-1)), y=v=>H-B-(v/max)*(H-T-B);
-      const line=key=>rows.map((r,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(r.result[key]).toFixed(1)}`).join(' ');
-      const grid=[0,.25,.5,.75,1].map(t=>{const yy=y(max*t);return `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.08)"/><text x="${L-8}" y="${yy+4}" text-anchor="end" fill="#6a7189" font-size="10">${Math.round(max*t)}</text>`}).join('');
-      const labels=rows.map((r,i)=>`<text x="${x(i)}" y="${H-14}" text-anchor="middle" fill="#969db3" font-size="10">${r.month.slice(5)}</text>`).join('');
-      host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique du salaire net et brut"><g>${grid}</g><path d="${line('gross')}" fill="none" stroke="#2fd9a8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${line('net')}" fill="none" stroke="#8b7cf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${rows.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r.result.net)}" r="4" fill="#8b7cf6"><title>${monthLabel(r.month)} : ${money(r.result.net)}</title></circle>`).join('')}${labels}</svg>`;
+    var chartN=0, chartPick=null;
+    function renderChart(all) {
+      const host=document.getElementById('salaryChart');
+      if(!all.length){host.innerHTML='<div class="empty-state">Enregistrez un mois pour afficher le graphique.</div>';return;}
+      const rows=chartN?all.slice(-chartN):all, sel=rows.find(r=>r.month===chartPick)||rows[rows.length-1];
+      const max=Math.max(100,...rows.map(r=>r.result.gross),...rows.map(r=>r.result.net));
+      host.innerHTML=`<div class="chips">${[[3,'3 mois'],[6,'6 mois'],[0,'Tout']].map(([n,l])=>`<button type="button" data-n="${n}" aria-pressed="${n===chartN}">${l}</button>`).join('')}</div>
+      <div class="bars">${rows.map(r=>`<button type="button" data-m="${r.month}" aria-pressed="${r===sel}" aria-label="${monthLabel(r.month)}"><span class="col"><i style="height:${Math.max(0,r.result.gross/max*100)}%"></i><b style="height:${Math.max(0,r.result.net/max*100)}%"></b></span><small>${r.month.slice(5)}/${r.month.slice(2,4)}</small></button>`).join('')}</div>
+      <div class="insight" aria-live="polite"><strong>${monthLabel(sel.month)}</strong><br>Net ${money(sel.result.net)}<br>Brut ${money(sel.result.gross)}</div>`;
+      host.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{chartN=+x.dataset.n;renderChart(all);});
+      host.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{chartPick=x.dataset.m;renderChart(all);});
     }
     function tips(rows) {
       const l=rows[rows.length-1], r=l.result, i=l.inputs, ratio=(Number(i.baseSalaryInput)||0)/SALAIRE_BASE_REFERENCE;
@@ -1811,30 +2145,47 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
 
     async function ensurePdfJs() {
       if (window.pdfjsLib) return window.pdfjsLib;
+
+      // Primary loader: Mozilla's official ES module build.
+      try {
+        const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');
+        window.pdfjsLib = pdfjs;
+        return pdfjs;
+      } catch (err) {
+        console.warn('[Concentrix] Chargement pdf.mjs impossible, tentative CDN classique.', err);
+      }
+
+      // Fallback loader for browsers/environments that block the module URL.
       const urls = [
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
       ];
+
       for (const src of urls) {
         try {
           await new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = src; script.async = true;
-            script.onload = resolve; script.onerror = () => reject(new Error('CDN indisponible'));
+            script.src = src;
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error('CDN indisponible'));
             document.head.appendChild(script);
           });
           if (window.pdfjsLib) return window.pdfjsLib;
-        } catch (err) { console.warn('[Concentrix] Chargement PDF impossible depuis', src); }
+        } catch (err) {
+          console.warn('[Concentrix] Chargement PDF impossible depuis', src, err);
+        }
       }
+
       throw new Error('Lecteur PDF indisponible. Vérifiez la connexion Internet.');
     }
     async function pdfLines(file) {
       const pdfjs = await ensurePdfJs();
       pdfjs.GlobalWorkerOptions.workerSrc = pdfjs.version && pdfjs.version.startsWith('3.')
-        ? 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
-        : 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        ? 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+        : 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';
       const tokens=[];
-      const doc=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise, lines=[];
+      const doc=await pdfjs.getDocument({data:await file.arrayBuffer(), isEvalSupported:false}).promise, lines=[];
       for(let p=1;p<=doc.numPages;p++){
         const items=(await (await doc.getPage(p)).getTextContent()).items.filter(i=>i.str.trim());
         if(p===1){ const vp=(await doc.getPage(p)).getViewport({scale:1}); items.forEach(i=>tokens.push({s:i.str.trim(),x:i.transform[4]/vp.width,y:vp.height-i.transform[5]})); }
@@ -1919,7 +2270,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       const names=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
       let month='', m=all.match(new RegExp('('+names.join('|')+')[\\s|/-]*(20\\d\\d)'));
       if(m) month=`${m[2]}-${String(names.indexOf(m[1])+1).padStart(2,'0')}`;
-      else if((m=all.match(/\\b\\d{2}\/(0[1-9]|1[0-2])\/(20\\d\\d)\\b/))) month=`${m[2]}-${m[1]}`;
+      else if((m=all.match(/\b\d{2}\/(0[1-9]|1[0-2])\/(20\d\d)\b/))) month=`${m[2]}-${m[1]}`;
       // Colonnes Concentrix : on lit la part salariale, pas la dernière colonne.
       const row = re => { const l=findLine(re); return l ? numbers(l) : null; };
       let n;
@@ -1963,6 +2314,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         const entry={month,inputs,result,annual:data.annual||null,actual:true,source:file.name};
         if(idx>=0)rows[idx]=entry; else rows.push(entry);
         rows.sort((a,b)=>a.month.localeCompare(b.month)); putHistory(rows); renderDashboard(); card.remove(); toast(`${monthLabel(month)} ajouté à l’historique.`);
+        const last=getActualHistorySorted().pop(); if(last){const [y,m]=last.month.split('-').map(Number), n=new Date(y,m,1); document.getElementById('recordMonth').value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`; calculateSalary(); renderDashboard();}
       });
       return card;
     }
@@ -1976,31 +2328,104 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
           if(!data.month) data.month = '';
           const card=reviewCard(file,data);
           document.getElementById('pdfReview').appendChild(card);
-          const v=data.values;
-          if(data.month&&v.net&&v.gross&&v.base){
-            const txt=plain(lines.join(' '));
-            document.getElementById('situationMaritale').value=/celibataire/.test(txt)?'0.000':'300.000';
-            putHistory(getHistory().filter(r=>r.month!==data.month));
-            card.querySelector('.pdf-grid + button').click();
-            added.push(data.month);
-          }
         }catch(err){errors.push(`${file.name} : lecture impossible (fichier protégé ou endommagé).`);}
       }
       if(added.length){
-        const last=getHistory().pop(); loadMonth(last.month);
-        const [y,m]=last.month.split('-').map(Number), next=new Date(y,m,1);
-        document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`;
+        // Le PDF est conservé comme référence réelle ; les champs de simulation
+        // restent ceux de l'agent et ne sont jamais remplacés par les valeurs du PDF.
+        const actuals=getActualHistorySorted(), last=actuals[actuals.length-1];
+        if(last){
+          const [y,m]=last.month.split('-').map(Number), next=new Date(y,m,1);
+          document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`;
+        }
         calculateSalary(); renderDashboard();
         document.querySelector('.tab-btn[data-target="screen-dashboard"]').click();
       }
       const pending=document.querySelectorAll('#pdfReview > div').length;
-      status.textContent=[added.length?`${added.length} bulletin(s) chargé(s).`:'', pending?`${pending} fichier(s) incomplet(s) : complétez les champs ci-dessous.`:'', ...errors].filter(Boolean).join(' ');
+      status.textContent=[added.length?`${added.length} bulletin(s) chargé(s).`:'', pending?`${pending} bulletin(s) à vérifier : contrôlez les montants puis touchez « Ajouter à l’historique ».`:'', ...errors].filter(Boolean).join(' ');
       e.target.value='';
     });
     document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.target==='screen-dashboard')renderDashboard();}));
-    document.getElementById('recordMonth').value=new Date().toISOString().slice(0,7);
+    const localNow=new Date(); document.getElementById('recordMonth').value=`${localNow.getFullYear()}-${String(localNow.getMonth()+1).padStart(2,'0')}`;
 
     document.getElementById('recordMonth').addEventListener('change',()=>calculateSalary());
+
+    /* ===== Dashboard interactif ===== */
+    var shown={}, simStart=null, baseNet=null;
+    const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function count(id,to){
+      const el=document.getElementById(id), from=shown[id]||0, t0=performance.now(); shown[id]=to;
+      if(calm()||document.hidden||Math.abs(to-from)<0.001){el.textContent=to.toFixed(3);return;}
+      const step=t=>{if(shown[id]!==to)return; const p=Math.max(0,Math.min(1,(t-t0)/450)); el.textContent=(from+(to-from)*(1-Math.pow(1-p,3))).toFixed(3); if(p<1)requestAnimationFrame(step);};
+      requestAnimationFrame(step);
+    }
+    const SIMS=[['heuresNuit','Heures de nuit',120,1],['dimanchesTravailles','Dimanches',5,1],['hSup125','Heures sup. 125%',40,1],['joursAbsenceTotal','Jours d’absence',10,0.5]];
+    function onCalc(r){
+      const ok=r.saisies.baseSalary>0, net=ok?r.netAPayer:0, gross=ok?r.totalBrut:0;
+      [['outNetAPayerHero',net],['outNetAPayerHero2',net],['outTotalBrutHero',gross],['outTotalBrutHero2',gross],['liveNet',net]].forEach(([i,v])=>count(i,v));
+      document.getElementById('cssRate').textContent=(tauxCss(document.getElementById('recordMonth').value,r.detailFiscal.baseFiscaleAnnuelle)*100).toFixed(2);
+      const d=simStart?net-baseNet:0, de=document.getElementById('liveDelta');
+      de.textContent=Math.abs(d)>0.001?`${d>0?'+':''}${d.toFixed(3)}`:''; de.style.color=d<0?'var(--deduct)':'var(--gain)';
+      SIMS.forEach(([id])=>{const s=document.getElementById('sim_'+id); if(s){s.value=document.getElementById(id).value||0; s.previousElementSibling.lastElementChild.textContent=+s.value;}});
+      drawDonut(ok?r:null); ticket(r,ok);
+    }
+    var donutSel=0;
+    function drawDonut(r){
+      const svg=document.getElementById('donut'), keys=document.getElementById('donutKeys');
+      if(!r){svg.innerHTML='';keys.innerHTML='<div class="empty-state">Saisissez votre salaire de base (étape 3).</div>';return;}
+      const parts=[['Net à payer',r.netAPayer,'#8b7cf6'],['CNSS',r.cnss,'#ff8fa3'],['IRPP + CSS',r.irpp+r.css,'#ffc46b'],['Avantages repris et autres',r.totalBrut-r.netAPayer-r.cnss-r.irpp-r.css,'#6a7189']].map(([l,v,c])=>[l,Math.max(0,v),c]);
+      const total=parts.reduce((a,p)=>a+p[1],0)||1; let off=0;
+      if(!svg.children.length) svg.innerHTML=parts.map((p,i)=>`<circle data-i="${i}" cx="60" cy="60" r="46" pathLength="100" stroke="${p[2]}" transform="rotate(-90 60 60)"/>`).join('')+'<text x="60" y="66" text-anchor="middle"></text>';
+      [...svg.querySelectorAll('circle')].forEach((c,i)=>{const pc=parts[i][1]/total*100; c.style.strokeDasharray=`${pc} ${100-pc}`; c.style.strokeDashoffset=-off; c.style.strokeWidth=i===donutSel?18:12; off+=pc; c.onclick=()=>{donutSel=i;drawDonut(r);};});
+      svg.querySelector('text').textContent=Math.round(parts[donutSel][1]/total*100)+'%';
+      keys.innerHTML=parts.map((p,i)=>`<button type="button" aria-pressed="${i===donutSel}" data-i="${i}"><i style="background:${p[2]}"></i><span>${p[0]}</span><strong>${p[1].toFixed(3)}</strong></button>`).join('');
+      keys.querySelectorAll('button').forEach(b=>b.onclick=()=>{donutSel=+b.dataset.i;drawDonut(r);});
+    }
+    document.getElementById('sliders').innerHTML=SIMS.map(([id,l,max,st])=>`<label class="slide"><span>${l}<b>0</b></span><input type="range" id="sim_${id}" min="0" max="${max}" step="${st}" value="0"></label>`).join('');
+    SIMS.forEach(([id])=>document.getElementById('sim_'+id).addEventListener('input',e=>{
+      if(!simStart){simStart=Object.fromEntries(SIMS.map(([k])=>[k,document.getElementById(k).value]));baseNet=LAST_CALC.netAPayer;}
+      const el=document.getElementById(id); el.value=e.target.value; el.dispatchEvent(new Event('input'));
+    }));
+    document.getElementById('resetSim').onclick=()=>{ if(!simStart)return; const old=simStart; simStart=null; Object.entries(old).forEach(([k,v])=>document.getElementById(k).value=v); calculateSalary(); };
+    document.getElementById('jsonFile').addEventListener('change',async e=>{
+      try{
+        const data=JSON.parse(await e.target.files[0].text());
+        const good=data.filter(r=>r&&/^\d{4}-\d{2}$/.test(r.month)&&r.inputs&&r.result).map(r=>({...r,result:Object.fromEntries(Object.entries(r.result).map(([k,v])=>[k,Number(v)||0]))}));
+        if(!good.length)throw 0;
+        if(!await askToast(`Importer ${good.length} mois ? Les mois déjà présents seront remplacés.`,'Importer'))return;
+        const map=new Map(getHistory().map(r=>[r.month,r])); good.forEach(r=>map.set(r.month,r));
+        putHistory([...map.values()].sort((a,b)=>a.month.localeCompare(b.month))); renderDashboard(); calculateSalary(); toast(`${good.length} mois importés.`);
+      }catch(err){toast('Fichier illisible : choisissez un export JSON du simulateur.','error');}
+      finally{e.target.value='';}
+    });
+
+    /* ===== Ticket, objectif, thème ===== */
+    var lastR=null;
+    const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, write=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+    document.querySelectorAll('.hero-value').forEach(el=>el.insertAdjacentHTML('afterend','<div class="split" aria-hidden="true"><i></i></div>'));
+    function ticket(r,ok){
+      lastR=ok?r:null;
+      const part=ok?Math.max(0,Math.min(100,r.netAPayer/r.totalBrut*100)):0;
+      document.querySelectorAll('.split i').forEach(i=>i.style.width=part+'%');
+      const goal=Number(document.getElementById('goal').value)||0, m=document.getElementById('meter'), t=document.getElementById('goalText');
+      const pct=ok&&goal?Math.max(0,Math.min(100,r.netAPayer/goal*100)):0;
+      m.firstElementChild.style.width=pct+'%'; m.setAttribute('aria-valuenow',Math.round(pct));
+      if(!goal){t.textContent='Indiquez le net que vous visez ce mois-ci.';return;}
+      if(!ok){t.textContent='Saisissez votre salaire de base (étape 3) pour suivre l’objectif.';return;}
+      const gap=goal-r.netAPayer;
+      if(gap<=0){t.textContent=`Objectif atteint, avec ${(-gap).toFixed(3)} TND de marge.`;return;}
+      // gain net d'un élément brut supplémentaire, selon les mêmes formules
+      const gain=b=>{const x=calculerImpots(r.salaireImposable+b*(1+TAUX_ASSURANCE-TAUX_CNSS),r.saisies); return b*(1-TAUX_CNSS)-(x.irpp-r.irpp)-(x.css-r.css);};
+      const need=(g,max,nom)=>g>0&&gap/g<=max?`${Math.ceil(gap/g)} ${nom}`:null;
+      const ways=[need(gain(PRIME_DIMANCHE),5-r.saisies.nbrDim,'dimanche(s)'),need(gain(r.taux.tauxMajorationNuit),120,'heure(s) de nuit'),need(gain(r.taux.tauxHoraireBase*1.25),40,'heure(s) sup. à 125%')].filter(Boolean);
+      t.textContent=`Il manque ${gap.toFixed(3)} TND`+(ways.length?`, soit environ ${ways.join(' ou ')}.`:'. Les heures supplémentaires courantes ne suffisent pas.');
+    }
+    const goalIn=document.getElementById('goal'); goalIn.value=read('cx_goal')||'';
+    goalIn.addEventListener('input',()=>{write('cx_goal',goalIn.value); if(LAST_CALC)ticket(LAST_CALC,!!lastR||LAST_CALC.saisies.baseSalary>0);});
+    const themeBtn=document.getElementById('themeBtn');
+    function theme(t){document.documentElement.dataset.theme=t; themeBtn.textContent=t==='light'?'☾':'☀'; themeBtn.setAttribute('aria-label',t==='light'?'Passer au thème sombre':'Passer au thème clair'); document.querySelector('meta[name=theme-color]').content=t==='light'?'#e9ebf7':'#111420';}
+    theme(read('cx_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+    themeBtn.onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light'; write('cx_theme',t); theme(t);};
 
     /* ===== 10. INITIALISATION ROBUSTE ===== */
     // Chaque module démarre séparément : une erreur du dashboard ou du lecteur
@@ -2024,7 +2449,16 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       safeInit('Calcul du salaire', () => calculateSalary());
       safeInit('Boutons +/-', () => attachSteppers());
       safeInit('Navigation', () => initNavigation());
-      safeInit('Tableau de bord', () => { renderDashboard(); const rows=getHistory(); const previous=rows[rows.length-1]; if(previous){ loadMonth(previous.month); const [yy,mm]=previous.month.split('-').map(Number); const next=new Date(yy,mm,1); document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`; calculateSalary(); } });
+      safeInit('Tableau de bord', () => {
+        const actuals=getActualHistorySorted(), previous=actuals[actuals.length-1];
+        if(previous){
+          const [yy,mm]=previous.month.split('-').map(Number), next=new Date(yy,mm,1);
+          document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`;
+        }
+        // Ne pas charger les valeurs du bulletin dans le formulaire : l'agent
+        // renseigne ses propres variables, le bulletin sert uniquement de référence.
+        renderDashboard(); calculateSalary();
+      });
       // Le mois courant est renseigné sans écraser un mois choisi ou chargé.
       const monthInput = document.getElementById('recordMonth');
       if (monthInput && !monthInput.value) {
