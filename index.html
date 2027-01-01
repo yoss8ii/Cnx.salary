@@ -929,6 +929,38 @@
 @media(prefers-reduced-motion:reduce){.split i,.meter i{transition:none}}
 .dash-btn.primary,#screen-saisie .step .dash-btn.primary{color:#fff}
 #themeBtn{display:grid;place-items:center;padding:0;background:var(--violet);border-color:var(--violet);color:#fff}
+.split:has(i[style*="width: 0%"]){background:var(--border-strong)}
+.hero-card .split:has(i[style*="width: 0%"]){background:#dcdcee}
+@media(max-width:859px){
+.dash-layout,.lab,.dash-layout>*,.lab>*,.screen{min-width:0;max-width:100%}
+.dash-layout{grid-template-columns:minmax(0,1fr)}
+.hero-card:not(.hero-card-bottom){padding:8px 14px 14px}
+.hero-wrap .hero-label{display:none}
+.hero-wrap .hero-value{font-size:24px}
+.hero-wrap .split{height:5px;margin-top:4px}
+.hero-wrap .hero-stats{margin-top:6px;padding-top:5px}
+#themeBtn{top:calc(env(safe-area-inset-top,0px) + 14px);bottom:auto;right:24px;width:34px;height:34px}
+#nextCompare .history-table{table-layout:fixed;width:100%}
+#nextCompare .history-table :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:8px 3px;font-size:11px;text-transform:none}
+#historyTable .history-table{min-width:0;display:block}
+#historyTable thead{display:none}
+#historyTable tbody{display:block}
+#historyTable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 4px;border-bottom:1px solid var(--border)}
+#historyTable td{border:0;padding:0;text-align:left;white-space:normal}
+#historyTable td:nth-child(2)::before{content:'Brut : '}
+#historyTable td:nth-child(3)::before{content:'Net : '}
+#historyTable td:nth-child(4)::before{content:'Retenues : '}
+#historyTable td:last-child{grid-column:1/-1;display:flex;gap:8px}
+}
+input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%}
+input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
+.month-controls>*{min-width:0;max-width:100%}
+#busy{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(17,20,32,.75);color:#fff;font-weight:700}
+#busy[hidden]{display:none}
+#busy i{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-top-color:#8b7cf6;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:859px){#historyTable tr{border:1px solid var(--border);border-radius:16px;margin-bottom:10px;padding:14px 12px;overflow:hidden}#historyTable tr.selected{border-color:var(--violet-2)}}
+@media(min-width:860px){.history-table tr.selected td:first-child{border-radius:12px 0 0 12px}.history-table tr.selected td:last-child{border-radius:0 12px 12px 0}}
 </style>
 </head>
 <body>
@@ -1225,7 +1257,7 @@
       </div>
       <div class="step">
         <h2><span class="step-num">＋</span>Importer un bulletin PDF</h2>
-        <p style="font-size:12px;color:var(--text-soft);line-height:1.6;margin:0 0 10px">Choisissez un ou plusieurs bulletins de paie. Vérifiez les montants lus, puis ajoutez chaque mois à l’historique.</p>
+        <p style="font-size:12px;color:var(--text-soft);line-height:1.6;margin:0 0 10px">Choisissez un ou plusieurs bulletins de paie : ils sont ajoutés directement à l’historique.</p>
         <label class="pdf-upload" for="historyFile">
           <span class="pdf-upload-icon" aria-hidden="true">⇧</span>
           <span class="pdf-upload-copy"><strong>Importer des bulletins PDF</strong><small>Appuyez pour sélectionner un ou plusieurs fichiers</small></span>
@@ -2289,62 +2321,45 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       const data={month,values,qty,annual};
       return lines.tokens ? parsePositions(lines.tokens,data) : data;
     }
-    function reviewCard(file,data) {
-      const card=document.createElement('div'); card.className='insight';
-      const input=(id,label,v,type='number')=>`<label class="pdf-field"><span>${label}</span><input data-k="${id}" type="${type}" step="0.001" value="${v}"></label>`;
-      card.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><strong></strong><button type="button" class="dash-btn" data-remove-pdf>Retirer le fichier</button></div><div class="pdf-grid">${input('month','Mois',data.month,'month')}`
-        +PDF_FIELDS.map(([k,l])=>input(k,l,data.values[k]??'')).join('')
-        +Object.entries(QTY).map(([k,[,l]])=>input('q_'+k,l,data.qty[k]??'')).join('')
-        +'</div><button type="button" class="dash-btn primary">Ajouter à l’historique</button>';
-      card.querySelector('strong').textContent=file.name;
-      card.querySelector('[data-remove-pdf]').addEventListener('click',()=>{card.remove();toast('Fichier retiré de la liste d’importation.');});
-      card.querySelector('.pdf-grid + button').addEventListener('click',async()=>{
-        const get=k=>card.querySelector(`[data-k="${k}"]`).value, num=k=>Number(get(k))||0;
-        const month=get('month');
-        if(!month||!get('net')){toast('Indiquez au moins le mois et le net à payer.','error');return;}
-        const rows=getHistory(), idx=rows.findIndex(r=>r.month===month);
-        if(idx>=0&&!await askToast(`Remplacer les données de ${monthLabel(month)} ?`,'Remplacer'))return;
-        const result={}; PDF_FIELDS.forEach(([k])=>{if(k!=='base')result[k]=num(k);});
-        ['assurance','meal','mealShare'].forEach(k=>result[k]=data.values[k]||0);
-        const inputs=captureInputs(); // le statut familial vient du formulaire
-        Object.entries(QTY).forEach(([k,[id]])=>inputs[id]=String(num('q_'+k)));
-        const base=num('base')||Number(inputs.baseSalaryInput);
-        const rate=base?result.productivity/base:0;
-        inputs.primeProductivite=['0','0.15','0.165','0.18','0.20'].reduce((a,b)=>Math.abs(b-rate)<Math.abs(a-rate)?b:a);
-        Object.assign(inputs,{baseSalaryInput:String(base),langueEligible:result.language>0,rappelsDivers:String(num('q_absence')*8>4?result.attendance:0),avances:String(result.advances),deteriorations:String(result.losses)});
-        const entry={month,inputs,result,annual:data.annual||null,actual:true,source:file.name};
-        if(idx>=0)rows[idx]=entry; else rows.push(entry);
-        rows.sort((a,b)=>a.month.localeCompare(b.month)); putHistory(rows); renderDashboard(); card.remove(); toast(`${monthLabel(month)} ajouté à l’historique.`);
-        const last=getActualHistorySorted().pop(); if(last){const [y,m]=last.month.split('-').map(Number), n=new Date(y,m,1); document.getElementById('recordMonth').value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`; calculateSalary(); renderDashboard();}
-      });
-      return card;
+    function saveBulletin(file,data) {
+      const num=k=>Number(data.values[k])||0, qty=k=>Number(data.qty[k])||0, month=data.month;
+      const result={}; PDF_FIELDS.forEach(([k])=>{if(k!=='base')result[k]=num(k);});
+      ['assurance','meal','mealShare'].forEach(k=>result[k]=num(k));
+      const inputs=captureInputs();
+      Object.entries(QTY).forEach(([k,[id]])=>inputs[id]=String(qty(k)));
+      const base=num('base')||Number(inputs.baseSalaryInput)||0, rate=base?result.productivity/base:0;
+      inputs.primeProductivite=['0','0.15','0.165','0.18','0.20'].reduce((a,b)=>Math.abs(b-rate)<Math.abs(a-rate)?b:a);
+      Object.assign(inputs,{baseSalaryInput:String(base||''),langueEligible:result.language>0,rappelsDivers:String(qty('absence')*8>4?result.attendance:0),avances:String(result.advances),deteriorations:String(result.losses)});
+      putHistory([...getHistory().filter(r=>r.month!==month),{month,inputs,result,annual:data.annual||null,actual:true,source:file.name}].sort((a,b)=>a.month.localeCompare(b.month)));
+    }
+    function busy(on,text){
+      let el=document.getElementById('busy');
+      if(!el){el=document.createElement('div');el.id='busy';el.setAttribute('role','status');el.innerHTML='<i></i><p></p>';document.body.appendChild(el);}
+      el.hidden=!on; el.lastChild.textContent=text||'';
     }
     document.getElementById('historyFile').addEventListener('change',async e=>{
-      const files=[...e.target.files], status=document.getElementById('pdfStatus'), errors=[], added=[];
-      status.textContent='Lecture en cours…';
-      for(const file of files){
-        try{
-          const lines=await pdfLines(file), data=parseBulletin(lines);
-          if(!Object.keys(data.values).length){errors.push(`${file.name} : aucun texte exploitable détecté. Ce PDF semble être une image scannée ; un OCR est nécessaire.`);continue;}
-          if(!data.month) data.month = '';
-          const card=reviewCard(file,data);
-          document.getElementById('pdfReview').appendChild(card);
-        }catch(err){errors.push(`${file.name} : lecture impossible (fichier protégé ou endommagé).`);}
-      }
-      if(added.length){
-        // Le PDF est conservé comme référence réelle ; les champs de simulation
-        // restent ceux de l'agent et ne sont jamais remplacés par les valeurs du PDF.
-        const actuals=getActualHistorySorted(), last=actuals[actuals.length-1];
-        if(last){
-          const [y,m]=last.month.split('-').map(Number), next=new Date(y,m,1);
-          document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`;
+      const files=[...e.target.files], errors=[]; let added=0;
+      if(!files.length)return;
+      try{
+        for(const [i,file] of files.entries()){
+          busy(true,`Chargement ${i+1}/${files.length}…`);
+          try{
+            const data=parseBulletin(await pdfLines(file)), v=data.values;
+            if(!data.month||!v.net||!v.gross){errors.push(`${file.name} : mois ou montants introuvables.`);continue;}
+            saveBulletin(file,data); added++;
+          }catch(err){console.error(err);errors.push(`${file.name} : lecture impossible.`);}
         }
-        calculateSalary(); renderDashboard();
-        document.querySelector('.tab-btn[data-target="screen-dashboard"]').click();
-      }
-      const pending=document.querySelectorAll('#pdfReview > div').length;
-      status.textContent=[added.length?`${added.length} bulletin(s) chargé(s).`:'', pending?`${pending} bulletin(s) à vérifier : contrôlez les montants puis touchez « Ajouter à l’historique ».`:'', ...errors].filter(Boolean).join(' ');
-      e.target.value='';
+        if(added){
+          const last=getActualHistorySorted().pop();
+          const [y,m]=last.month.split('-').map(Number), n=new Date(y,m,1);
+          document.getElementById('recordMonth').value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;
+          if(Number(last.inputs.baseSalaryInput)>0) inBaseSalary.value=last.inputs.baseSalaryInput;
+          calculateSalary(); renderDashboard();
+          document.querySelector('.tab-btn[data-target="screen-dashboard"]').click();
+          toast(`${added} bulletin(s) importé(s).`);
+        }
+        errors.forEach(m=>toast(m,'error'));
+      }finally{busy(false);e.target.value='';}
     });
     document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.target==='screen-dashboard')renderDashboard();}));
     const localNow=new Date(); document.getElementById('recordMonth').value=`${localNow.getFullYear()}-${String(localNow.getMonth()+1).padStart(2,'0')}`;
@@ -2456,6 +2471,9 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
           const [yy,mm]=previous.month.split('-').map(Number), next=new Date(yy,mm,1);
           document.getElementById('recordMonth').value=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`;
         }
+        // Le salaire de base (fixe) est repris du dernier mois enregistré s'il est vide.
+        const known=getHistory().reverse().find(r=>Number(r.inputs.baseSalaryInput)>0);
+        if(known && !inBaseSalary.value) inBaseSalary.value=known.inputs.baseSalaryInput;
         // Ne pas charger les valeurs du bulletin dans le formulaire : l'agent
         // renseigne ses propres variables, le bulletin sert uniquement de référence.
         renderDashboard(); calculateSalary();
