@@ -928,6 +928,7 @@
 @media(min-width:860px){#themeBtn{bottom:20px}}
 @media(prefers-reduced-motion:reduce){.split i,.meter i{transition:none}}
 .dash-btn.primary,#screen-saisie .step .dash-btn.primary{color:#fff}
+#themeBtn{display:grid;place-items:center;padding:0;background:var(--violet);border-color:var(--violet);color:#fff}
 </style>
 </head>
 <body>
@@ -2423,7 +2424,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     const goalIn=document.getElementById('goal'); goalIn.value=read('cx_goal')||'';
     goalIn.addEventListener('input',()=>{write('cx_goal',goalIn.value); if(LAST_CALC)ticket(LAST_CALC,!!lastR||LAST_CALC.saisies.baseSalary>0);});
     const themeBtn=document.getElementById('themeBtn');
-    function theme(t){document.documentElement.dataset.theme=t; themeBtn.textContent=t==='light'?'☾':'☀'; themeBtn.setAttribute('aria-label',t==='light'?'Passer au thème sombre':'Passer au thème clair'); document.querySelector('meta[name=theme-color]').content=t==='light'?'#e9ebf7':'#111420';}
+    function theme(t){document.documentElement.dataset.theme=t; themeBtn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(t==='light'?'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>')+'</svg>'; themeBtn.setAttribute('aria-label',t==='light'?'Passer au thème sombre':'Passer au thème clair'); document.querySelector('meta[name=theme-color]').content=t==='light'?'#e9ebf7':'#111420';}
     theme(read('cx_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
     themeBtn.onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light'; write('cx_theme',t); theme(t);};
 
