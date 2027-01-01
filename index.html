@@ -961,6 +961,17 @@ input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0;margi
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:859px){#historyTable tr{border:1px solid var(--border);border-radius:16px;margin-bottom:10px;padding:14px 12px;overflow:hidden}#historyTable tr.selected{border-color:var(--violet-2)}}
 @media(min-width:860px){.history-table tr.selected td:first-child{border-radius:12px 0 0 12px}.history-table tr.selected td:last-child{border-radius:0 12px 12px 0}}
+
+    .pdf-viewer { width:min(100% - 16px, 720px); max-height:90vh; padding:0 8px 8px; border:1px solid var(--border-strong); border-radius:var(--r-md); background:var(--card); color:var(--text); overflow:auto; }
+    .pdf-viewer::backdrop { background:rgba(0,0,0,.7); }
+    .pdf-viewer > button { position:sticky; top:0; display:block; margin-left:auto; padding:12px 16px; border:0; border-radius:var(--r-sm); background:var(--violet); color:#fff; font:700 13px inherit; font-family:inherit; }
+    .pdf-viewer canvas { display:block; width:100%; height:auto; margin-top:8px; background:#fff; }
+
+    .anc-info { font-size:12px; color:var(--text-soft); }
+    .anc-grid { padding:4px 0 12px; font-size:13px; color:var(--text-soft); }
+    .anc-grid summary { cursor:pointer; padding:8px 0; font-weight:700; }
+    .anc-row { display:flex; align-items:center; gap:6px; padding:4px 0; }
+    .anc-row input { width:72px; min-height:40px; border-radius:8px; border:1px solid var(--border-strong); background:var(--card-2); color:var(--text); font-size:16px; text-align:right; padding:4px 8px; }
 </style>
 </head>
 <body>
@@ -998,6 +1009,22 @@ input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0;margi
         </div>
 
         <div class="step">
+            <h2><span class="step-num">★</span>Mon profil</h2>
+<div class="field"><label for="fonction">Fonction</label><div class="field-control"><select id="fonction"><option value="agent">Agent</option><option value="sme">SME</option><option value="tl">Team Leader (TL)</option><option value="rta">RTA</option><option value="manager">Manager</option></select></div></div>
+<div class="field"><label for="primeFonction">Prime de fonction (selon votre bulletin)</label><div class="field-control"><input type="number" id="primeFonction" value="0" min="0" step="0.001" inputmode="decimal"><span class="unit">TND</span></div></div>
+<div class="field"><label for="dateEmbauche">Date d’embauche</label><div class="field-control"><input type="date" id="dateEmbauche"></div></div>
+<p class="anc-info" id="ancInfo" aria-live="polite"></p>
+            <details class="anc-grid"><summary>Barème de la prime d’ancienneté</summary>
+<div class="field"><label for="ancMode">Valeurs exprimées en</label><div class="field-control"><select id="ancMode"><option value="pct">% du salaire de base</option><option value="tnd">TND par mois</option></select></div></div>
+<div class="anc-row">À partir de <input type="number" id="ancAns1" value="1" min="0" step="1" aria-label="Palier 1 : années"> ans : <input type="number" id="ancVal1" value="0" min="0" step="0.001" aria-label="Palier 1 : prime"></div>
+<div class="anc-row">À partir de <input type="number" id="ancAns2" value="3" min="0" step="1" aria-label="Palier 2 : années"> ans : <input type="number" id="ancVal2" value="0" min="0" step="0.001" aria-label="Palier 2 : prime"></div>
+<div class="anc-row">À partir de <input type="number" id="ancAns3" value="5" min="0" step="1" aria-label="Palier 3 : années"> ans : <input type="number" id="ancVal3" value="0" min="0" step="0.001" aria-label="Palier 3 : prime"></div>
+<div class="anc-row">À partir de <input type="number" id="ancAns4" value="7" min="0" step="1" aria-label="Palier 4 : années"> ans : <input type="number" id="ancVal4" value="0" min="0" step="0.001" aria-label="Palier 4 : prime"></div>
+<div class="anc-row">À partir de <input type="number" id="ancAns5" value="10" min="0" step="1" aria-label="Palier 5 : années"> ans : <input type="number" id="ancVal5" value="0" min="0" step="0.001" aria-label="Palier 5 : prime"></div>
+</details>
+        </div>
+
+        <div class="step">
             <h2><span class="step-num">1</span>Situation familiale</h2>
             <div class="field">
                 <label for="situationMaritale">Statut marital</label>
@@ -1019,6 +1046,8 @@ input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0;margi
 
         <div class="step">
             <h2><span class="step-num">2</span>Heures &amp; variables du mois</h2>
+            <div class="field"><label for="primeExcellence">Prime d’excellence (ce mois)</label><div class="field-control"><input type="number" id="primeExcellence" value="0" min="0" step="0.001" inputmode="decimal"><span class="unit">TND</span></div></div>
+            <div class="field"><label for="primeOperation">Prime d’opération (ce mois)</label><div class="field-control"><input type="number" id="primeOperation" value="0" min="0" step="0.001" inputmode="decimal"><span class="unit">TND</span></div></div>
             <div class="field">
                 <label for="heuresNuit">Heures de nuit</label>
                 <div class="field-control">
@@ -1145,10 +1174,14 @@ input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0;margi
         <div class="ledger-group">
             <h3>Gains</h3>
             <div class="ledger-row"><span class="desc">Salaire de base mensuel</span><span class="amount"><span id="outSalaireBase">0.000</span> TND</span></div>
+            <div class="ledger-row"><span class="desc">Prime d’ancienneté<span class="base" id="outBaseAnc"></span></span><span class="amount"><span id="outAnciennete">0.000</span> TND</span></div>
+            <div class="ledger-row"><span class="desc">Prime de fonction</span><span class="amount"><span id="outFonction">0.000</span> TND</span></div>
             <div class="ledger-row"><span class="desc">Indemnité de présence</span><span class="amount">6.080 TND</span></div>
             <div class="ledger-row"><span class="desc">Indemnité de transport</span><span class="amount">20.000 TND</span></div>
             <div class="ledger-row"><span class="desc">Prime conventionnelle d'assiduité</span><span class="amount"><span id="outAssiduite">220.000</span> TND</span></div>
             <div class="ledger-row"><span class="desc">Prime de langue anglais</span><span class="amount"><span id="outLangue">250.000</span> TND</span></div>
+            <div class="ledger-row"><span class="desc">Prime d’excellence</span><span class="amount"><span id="outExcellence">0.000</span> TND</span></div>
+            <div class="ledger-row"><span class="desc">Prime d’opération</span><span class="amount"><span id="outOperation">0.000</span> TND</span></div>
             <div class="ledger-row"><span class="desc">Prime mensuelle de productivité</span><span class="amount"><span id="outProductivite">0.000</span> TND</span></div>
             <div class="ledger-row"><span class="desc">Majoration heures de nuit<span class="base"><span id="outBaseNuit">0.000</span> Hrs</span></span><span class="amount"><span id="outGainNuit">0.000</span> TND</span></div>
             <div class="ledger-row"><span class="desc">Prime dimanche travaillé<span class="base"><span id="outBaseDim">0.000</span> Jrs</span></span><span class="amount"><span id="outGainDim">0.000</span> TND</span></div>
@@ -1527,6 +1560,21 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     }
 
     // 5.7 — Assurance groupe (7.55% du Brut soumis CNSS, HORS TR)
+    function calculerAnciennete(baseSalary) {
+        const $ = id => document.getElementById(id);
+        const [y, m, d] = $('dateEmbauche').value.split('-').map(Number);
+        const [ry, rm] = $('recordMonth').value.split('-').map(Number);
+        let annees = 0;
+        if (y && ry) annees = Math.max(0, Math.floor(((ry - y) * 12 + rm - m - (d > 1 ? 1 : 0)) / 12));
+        let palier = 0, valeur = 0;
+        for (let k = 1; k <= 5; k++) {
+            const seuil = Number($('ancAns' + k).value);
+            if (y && annees >= seuil && seuil >= palier) { palier = seuil; valeur = clampNumber($('ancVal' + k).value, 0, 999999, 0); }
+        }
+        const prime = $('ancMode').value === 'pct' ? baseSalary * valeur / 100 : valeur;
+        return { annees, prime, connue: !!y };
+    }
+
     function calculerAssuranceEtBrut(saisies, taux, primeAssiduite, gains, retenues, avTr, valProd, valLangue) {
         const brutSoumisCnss = (
             saisies.baseSalary +
@@ -1540,7 +1588,11 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
             gains.gainFerie +
             gains.gainSup125 +
             gains.gainSup150 +
-            saisies.valRappels -
+            saisies.valRappels +
+            clampNumber(document.getElementById('primeExcellence').value, 0, 999999, 0) +
+            clampNumber(document.getElementById('primeOperation').value, 0, 999999, 0) +
+            calculerAnciennete(saisies.baseSalary).prime +
+            clampNumber(document.getElementById('primeFonction').value, 0, 999999, 0) -
             retenues.retenueAbs -
             retenues.retenueWfm
         );
@@ -1790,6 +1842,14 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
             hintEl.innerText = "Perdue : 0.000 TND (absences + heures manquantes > 4h)";
             hintEl.style.color = "var(--deduct)";
         }
+        const anc = calculerAnciennete(r.saisies.baseSalary);
+        set('outAnciennete', anc.prime);
+        set('outFonction', clampNumber(document.getElementById('primeFonction').value, 0, 999999, 0));
+        const ancTexte = anc.connue ? `${anc.annees} an(s) d’ancienneté` : 'Indiquez votre date d’embauche';
+        document.getElementById('outBaseAnc').textContent = ancTexte;
+        document.getElementById('ancInfo').textContent = anc.connue && !anc.prime ? ancTexte + '. Renseignez le barème pour calculer la prime.' : ancTexte;
+        set('outExcellence', clampNumber(document.getElementById('primeExcellence').value, 0, 999999, 0));
+        set('outOperation', clampNumber(document.getElementById('primeOperation').value, 0, 999999, 0));
         set('outProductivite', r.valProd);
         set('outLangue', r.valLangue);
         set('outBaseNuit', r.saisies.hrsNuit);
@@ -1842,6 +1902,18 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
         inWfm, inProductivite, inRappels, inAvances, inPertes,
         inSituationMaritale, inEnfantsACharge, inLangueEligible, inJoursAbsenceTotal
     ];
+
+    const PROFIL_IDS = ['fonction','primeFonction','dateEmbauche','ancMode',...[1,2,3,4,5].flatMap(k => ['ancAns'+k,'ancVal'+k])];
+    try {
+        const profil = JSON.parse(localStorage.getItem('cx_profil') || '{}');
+        PROFIL_IDS.forEach(id => { if (profil[id] !== undefined) document.getElementById(id).value = profil[id]; });
+    } catch (e) {}
+    PROFIL_IDS.forEach(id => ['input','change'].forEach(evt => document.getElementById(id).addEventListener(evt, () => {
+        try { localStorage.setItem('cx_profil', JSON.stringify(Object.fromEntries(PROFIL_IDS.map(i => [i, document.getElementById(i).value])))); } catch (e) {}
+        calculateSalary();
+    })));
+
+    ['primeExcellence','primeOperation'].forEach(id => ['input','change'].forEach(evt => document.getElementById(id).addEventListener(evt, calculateSalary)));
 
     allInputs.forEach(input => {
         input.addEventListener('input', calculateSalary);
@@ -1956,7 +2028,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     const DELETED_HISTORY_KEY = 'concentrix_salary_history_deleted_v2';
     const getDeletedMonths = () => { try { const v=JSON.parse(window.localStorage.getItem(DELETED_HISTORY_KEY)||'[]'); return new Set(Array.isArray(v)?v:[]); } catch(e) { return new Set(); } };
     const saveDeletedMonths = set => { try { window.localStorage.setItem(DELETED_HISTORY_KEY, JSON.stringify([...set])); } catch(e) {} };
-    const HISTORY_FIELDS = ['situationMaritale','enfantsACharge','heuresNuit','dimanchesTravailles','joursFeries','hSup125','hSup150','heuresManquantes','primeProductivite','rappelsDivers','joursAbsenceTotal','avances','deteriorations','baseSalaryInput','langueEligible'];
+    const HISTORY_FIELDS = ['primeExcellence','primeOperation','situationMaritale','enfantsACharge','heuresNuit','dimanchesTravailles','joursFeries','hSup125','hSup150','heuresManquantes','primeProductivite','rappelsDivers','joursAbsenceTotal','avances','deteriorations','baseSalaryInput','langueEligible'];
     // Safari/iOS peut refuser localStorage pour un fichier ouvert directement (file://).
     // On garde alors une copie mémoire pour que le calculateur et les boutons restent utilisables.
     const IMPORTED_HISTORY = []; // aucune donnée intégrée : tout vient des PDF de l'agent
@@ -2132,8 +2204,9 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     }
     function renderTable(rows,selected) {
       const host=document.getElementById('historyTable'); if(!rows.length){host.innerHTML='<div class="empty-state">Aucun mois enregistré pour le moment.</div>';return;}
-      host.innerHTML=`<table class="history-table"><thead><tr><th>Mois</th><th>Brut</th><th>Net à payer</th><th>Retenues totales</th><th>Source</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.month===selected?'selected':''}"><td>${monthLabel(r.month)}</td><td>${money(r.result.gross)}</td><td>${money(r.result.net)}</td><td>${money(r.result.gross-r.result.net)}</td><td>${r.actual?'Bulletin réel':'Simulation'}</td><td><button type="button" data-load-month="${r.month}">Charger</button> <button type="button" data-delete-month="${r.month}" aria-label="Supprimer ${monthLabel(r.month)}">Supprimer</button></td></tr>`).join('')}</tbody></table>`;
+      host.innerHTML=`<table class="history-table"><thead><tr><th>Mois</th><th>Brut</th><th>Net à payer</th><th>Retenues totales</th><th>Source</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.month===selected?'selected':''}"><td>${monthLabel(r.month)}</td><td>${money(r.result.gross)}</td><td>${money(r.result.net)}</td><td>${money(r.result.gross-r.result.net)}</td><td>${r.actual?'Bulletin réel':'Simulation'}</td><td><button type="button" data-load-month="${r.month}">Charger</button>${pdfFiles.has(r.month)?` <button type="button" data-view-month="${r.month}">Voir PDF</button>`:''} <button type="button" data-delete-month="${r.month}" aria-label="Supprimer ${monthLabel(r.month)}">Supprimer</button></td></tr>`).join('')}</tbody></table>`;
       host.querySelectorAll('[data-load-month]').forEach(btn=>btn.addEventListener('click',()=>loadMonth(btn.dataset.loadMonth)));
+      host.querySelectorAll('[data-view-month]').forEach(btn=>btn.addEventListener('click',()=>openViewer(btn.dataset.viewMonth)));
       host.querySelectorAll('[data-delete-month]').forEach(btn=>btn.addEventListener('click',()=>deleteHistoryMonth(btn.dataset.deleteMonth)));
     }
     function loadMonth(month) {
@@ -2176,47 +2249,53 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
     const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const numbers = t => (t.match(/(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)[.,]\d{3}(?!\d)/g)||[]).map(n=>Number(n.replace(/\s/g,'').replace(',','.')));
 
+    // Mozilla PDF.js (github.com/mozilla/pdf.js), build « legacy » pour les téléphones moins récents.
+    const PDFJS_VERSIONS = ['6.5.438', '4.10.38'];
+    const pdfFiles = new Map(); // mois -> fichier, gardé en mémoire uniquement
     async function ensurePdfJs() {
       if (window.pdfjsLib) return window.pdfjsLib;
-
-      // Primary loader: Mozilla's official ES module build.
-      try {
-        const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');
-        window.pdfjsLib = pdfjs;
-        return pdfjs;
-      } catch (err) {
-        console.warn('[Concentrix] Chargement pdf.mjs impossible, tentative CDN classique.', err);
-      }
-
-      // Fallback loader for browsers/environments that block the module URL.
-      const urls = [
-        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
-      ];
-
-      for (const src of urls) {
+      for (const version of PDFJS_VERSIONS) {
+        const root = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${version}/legacy/build/`;
         try {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = src;
-            script.async = true;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error('CDN indisponible'));
-            document.head.appendChild(script);
-          });
-          if (window.pdfjsLib) return window.pdfjsLib;
+          const pdfjs = await import(root + 'pdf.min.mjs');
+          pdfjs.GlobalWorkerOptions.workerSrc = root + 'pdf.worker.min.mjs';
+          return (window.pdfjsLib = pdfjs);
         } catch (err) {
-          console.warn('[Concentrix] Chargement PDF impossible depuis', src, err);
+          console.warn('[Concentrix] PDF.js indisponible :', version, err);
         }
       }
-
       throw new Error('Lecteur PDF indisponible. Vérifiez la connexion Internet.');
+    }
+    async function openViewer(month) {
+      const file = pdfFiles.get(month); if (!file) return;
+      const box = document.createElement('dialog'), close = document.createElement('button'), pages = document.createElement('div');
+      box.className = 'pdf-viewer'; close.type = 'button'; close.textContent = 'Fermer'; pages.textContent = 'Chargement…';
+      box.setAttribute('aria-label', 'Bulletin ' + month);
+      box.append(close, pages); document.body.appendChild(box); box.showModal();
+      close.addEventListener('click', () => box.close());
+      box.addEventListener('close', () => box.remove());
+      let task;
+      try {
+        const pdfjs = await ensurePdfJs();
+        task = pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false });
+        const doc = await task.promise;
+        pages.textContent = '';
+        for (let n = 1; n <= doc.numPages && box.open; n++) {
+          const page = await doc.getPage(n);
+          const width = pages.clientWidth || 320;
+          const scale = width / page.getViewport({ scale: 1 }).width;
+          const viewport = page.getViewport({ scale: scale * Math.min(window.devicePixelRatio || 1, 2) * 1.5 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width; canvas.height = viewport.height;
+          pages.appendChild(canvas);
+          await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport }).promise;
+        }
+      } catch (err) {
+        console.error(err); pages.textContent = 'Affichage impossible. Vérifiez la connexion puis réessayez.';
+      } finally { if (task) task.destroy(); }
     }
     async function pdfLines(file) {
       const pdfjs = await ensurePdfJs();
-      pdfjs.GlobalWorkerOptions.workerSrc = pdfjs.version && pdfjs.version.startsWith('3.')
-        ? 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
-        : 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';
       const tokens=[];
       const doc=await pdfjs.getDocument({data:await file.arrayBuffer(), isEvalSupported:false}).promise, lines=[];
       for(let p=1;p<=doc.numPages;p++){
@@ -2272,6 +2351,8 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       setLine('gross',/(total\s*brut|salaire\s*brut)/);
       setLine('netSalary',/salaire\s*net(?!\s*a)/);
       setLine('base',/salaire\s*base\s*mensuel/);
+      setLine('excellence',/prime.*excellence/);
+      setLine('operation',/prime.*operation/);
       setLine('attendance',/prime.*assiduite|assiduite/);
       setLine('language',/prime\s*de\s*langue/);
       setLine('productivity',/prime.*productivite|productivite/);
@@ -2329,6 +2410,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
       Object.entries(QTY).forEach(([k,[id]])=>inputs[id]=String(qty(k)));
       const base=num('base')||Number(inputs.baseSalaryInput)||0, rate=base?result.productivity/base:0;
       inputs.primeProductivite=['0','0.15','0.165','0.18','0.20'].reduce((a,b)=>Math.abs(b-rate)<Math.abs(a-rate)?b:a);
+      inputs.primeExcellence=String(num('excellence')); inputs.primeOperation=String(num('operation'));
       Object.assign(inputs,{baseSalaryInput:String(base||''),langueEligible:result.language>0,rappelsDivers:String(qty('absence')*8>4?result.attendance:0),avances:String(result.advances),deteriorations:String(result.losses)});
       putHistory([...getHistory().filter(r=>r.month!==month),{month,inputs,result,annual:data.annual||null,actual:true,source:file.name}].sort((a,b)=>a.month.localeCompare(b.month)));
     }
@@ -2346,7 +2428,7 @@ window.addEventListener('error', event => console.error('[Concentrix] Erreur Jav
           try{
             const data=parseBulletin(await pdfLines(file)), v=data.values;
             if(!data.month||!v.net||!v.gross){errors.push(`${file.name} : mois ou montants introuvables.`);continue;}
-            saveBulletin(file,data); added++;
+            saveBulletin(file,data); pdfFiles.set(data.month,file); added++;
           }catch(err){console.error(err);errors.push(`${file.name} : lecture impossible.`);}
         }
         if(added){
